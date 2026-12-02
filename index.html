@@ -1,34 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nb">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boliger i Fjordtunet</title>
-    <style>
-        body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #203b36; }
-        fieldset { border: 0; margin: 0; padding: 0; }
-        label { display: block; margin-top: 0.75rem; }
-        input, select { display: block; margin-top: 0.25rem; padding: 0.5rem; font: inherit; }
-        li { padding: 0.35rem 0; }
-    </style>
-    <script src="boligfilter.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183343">
+  <title>Fjordtunet · EIER Boligvelgeren</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/endflow.css">
 </head>
 <body>
-    <main>
-        <h1>Boliger i Fjordtunet</h1>
-        <fieldset id="filtre" disabled>
-            <legend>Filtrer boliger</legend>
-            <label for="makspris">Makspris i kroner</label>
-            <input id="makspris" type="number" min="0" step="1" placeholder="Ingen makspris">
-            <label for="minsteareal">Minste areal i m²</label>
-            <input id="minsteareal" type="number" min="0" step="any" placeholder="Alle størrelser">
-            <label for="antallrom">Antall rom</label>
-            <select id="antallrom">
-                <option value="">Alle</option>
-            </select>
-        </fieldset>
-        <p id="status" role="status">Henter boliger …</p>
-        <ul id="boligliste"></ul>
-    </main>
-</body>
-</html>
+  <a class="skip" href="#content">Gå til innhold</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><b>EIER</b><span class="brand-sep"></span><span class="brand-label">Boligvelgeren</span></div>
+      <div class="deadline"><span class="live-dot"></span><span>Valgfrist <b>27. nov. kl. 12.00</b></span></div>
+    </div>
+  </header>
+  <div class="wrap">
+    <nav class="step-nav" aria-label="Steg i boligvalget"><ol id="steps"></ol></nav>
+    <main id="content" tabindex="-1"></main>
+    <footer class="footer"><span>Team Kobolt · Design Sprint</span><span>Prototype med eksempeldata</span><a href="team.html" target="_blank" rel="noopener">For testleder</a></footer>
+    <p class="personvern">Personvern. Boligvelgeren lagrer ingen opplysninger om deg. Valgene dine forsvinner når du lukker siden, og ingenting sendes til oss.</p>
+  </div>
+  <div id="status" class="toast" role="status" aria-live="polite"></div>
+  <noscript>Slå på JavaScript for å prøve boligvelgeren.</noscript>
+  <script src="js/boligfilter.js"></script>
+  <script src="js/building.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/endflow.js"></script>
+  <script src="js/app.js"></script>
+</body></html>

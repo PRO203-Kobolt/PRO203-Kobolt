@@ -1,4 +1,56 @@
-# PRO203-Kobolt
+# Boligvelgeren – Team Kobolt (PRO203)
 
-Kjør `python -m http.server 8000 --bind 127.0.0.1` i prosjektmappen og åpne
-[boligvelgeren](http://127.0.0.1:8000/). Siden leser eksempelboligene fra `data/boliger.json`.
+Prototype av Boligvelgeren for EIER AS (prosjektet «Fjordtunet»). Startpunktet er prototypen vi testet i design sprinten. I Sprint 1 bygger vi videre på den.
+
+Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
+
+## Kjør prosjektet
+Åpne `index.html` i nettleseren. Med VS Code: høyreklikk → *Open with Live Server*.
+`team.html` er kjøreplanen og testarket for testleder.
+
+## Mappestruktur
+```
+index.html      Startsiden – åpne denne i nettleseren
+team.html       Kjøreplan og testark for testleder
+css/            Utseende (én fil per del av appen)
+js/             Logikk (én fil per del av appen)
+assets/         Prosjektbilde og skrifttype
+```
+
+## Filer og backlog-elementer
+| Fil | Innhold | Backlog-element i Scrumwise |
+|---|---|---|
+| `js/app.js` | Boligdata, priser, invitasjon og navigasjon mellom stegene | (felles – avtal endringer) |
+| `index.html`, `css/style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
+| `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
+| `js/boligfilter.js` | Filtervalg og hvilke boliger som passer (rom, pris, areal, sol, balkong) | Bolig filtrering · Sol filtrering som kjøper |
+| `js/building.js` | Det klikkbare bygningskartet | Bolig visualisering |
+| `js/detail.js`, `css/detail.css` | Boligdetaljer og solslideren | Utforskning av bolig · Sol filtrering som kjøper |
+| `js/scenes.js` | Illustrasjonene av sol og utsikt | Sol filtrering som kjøper · Bolig visualisering |
+| `js/endflow.js`, `css/endflow.css` | Sammenligning, rangering, kø og kvittering | Bolig sammenligning |
+| *(ny fil i `js/`)* | Skoler, barnehager, kollektiv osv. | Offentlig tilbud i nærheten |
+
+Ny JS-fil? Legg den i `js/` og legg til en `<script src="js/...">`-linje i `index.html` **før** `js/app.js`.
+
+Prøv å holde deg i filene til ditt backlog-element. Da unngår vi merge-konflikter.
+
+## Arbeidsregler
+1. **Aldri push direkte til `main`.**
+2. Start hver oppgave med å hente siste versjon og lage en egen gren:
+   ```
+   git checkout main
+   git pull
+   git checkout -b feature/navn-på-oppgave
+   ```
+3. Commit ofte med korte, beskrivende meldinger:
+   ```
+   git add .
+   git commit -m "Legg til filter på solforhold"
+   git push -u origin feature/navn-på-oppgave
+   ```
+4. Lag en **pull request** på GitHub. **En annen** på teamet ser over og godkjenner før merge.
+5. Etter merge: slett grenen, og flytt oppgaven til *Done* i Scrumwise.
+6. Endringer i `app.js`, `index.html` eller `style.css` påvirker alle. Si fra i standup eller Discord først.
+
+## Definisjon av ferdig
+En historie er ferdig når koden ligger i `main`, fungerer i nettleseren, er testet av minst én person utenfor teamet og godkjent av produkteier.
