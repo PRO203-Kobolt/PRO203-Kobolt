@@ -8,18 +8,29 @@ Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 Åpne `index.html` i nettleseren. Med VS Code: høyreklikk → *Open with Live Server*.
 `team.html` er kjøreplanen og testarket for testleder.
 
+## Mappestruktur
+```
+index.html      Startsiden – åpne denne i nettleseren
+team.html       Kjøreplan og testark for testleder
+css/            Utseende (én fil per del av appen)
+js/             Logikk (én fil per del av appen)
+assets/         Prosjektbilde og skrifttype
+```
+
 ## Filer og backlog-elementer
 | Fil | Innhold | Backlog-element i Scrumwise |
 |---|---|---|
-| `app.js` | Boligdata, priser, invitasjon og navigasjon mellom stegene | (felles – avtal endringer) |
-| `index.html`, `style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
-| `map.js`, `map.css` | Filtre og boligliste | Bolig filtrering |
-| `building.js` | Det klikkbare bygningskartet | Bolig visualisering |
-| `detail.js`, `detail.css` | Boligdetaljer og solslideren | Utforskning av bolig · Sol filtrering som kjøper |
-| `scenes.js` | Illustrasjonene av sol og utsikt | Sol filtrering som kjøper · Bolig visualisering |
-| `endflow.js`, `endflow.css` | Sammenligning, rangering, kø og kvittering | Bolig sammenligning |
-| *(ny fil)* | Skoler, barnehager, kollektiv osv. | Offentlig tilbud i nærheten |
-| `assets/` | Prosjektbilde og skrifttypen DM Sans | |
+| `js/app.js` | Boligdata, priser, invitasjon og navigasjon mellom stegene | (felles – avtal endringer) |
+| `index.html`, `css/style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
+| `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
+| `js/boligfilter.js` | Filtervalg og hvilke boliger som passer (rom, pris, areal, sol, balkong) | Bolig filtrering · Sol filtrering som kjøper |
+| `js/building.js` | Det klikkbare bygningskartet | Bolig visualisering |
+| `js/detail.js`, `css/detail.css` | Boligdetaljer og solslideren | Utforskning av bolig · Sol filtrering som kjøper |
+| `js/scenes.js` | Illustrasjonene av sol og utsikt | Sol filtrering som kjøper · Bolig visualisering |
+| `js/endflow.js`, `css/endflow.css` | Sammenligning, rangering, kø og kvittering | Bolig sammenligning |
+| *(ny fil i `js/`)* | Skoler, barnehager, kollektiv osv. | Offentlig tilbud i nærheten |
+
+Ny JS-fil? Legg den i `js/` og legg til en `<script src="js/...">`-linje i `index.html` **før** `js/app.js`.
 
 Prøv å holde deg i filene til ditt backlog-element. Da unngår vi merge-konflikter.
 
