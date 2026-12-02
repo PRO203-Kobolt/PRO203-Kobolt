@@ -18,8 +18,8 @@
 
   window.renderMap = function () {
     const filtered = matches();
-    const { rooms, price, balcony } = state.filters;
-    const active = String(rooms) !== 'all' || String(price) !== 'all' || balcony;
+    const { rooms, price, minArea, balcony } = state.filters;
+    const active = rooms !== 'all' || price !== 'all' || minArea !== 'all' || balcony;
     const savedCount = state.favorites.length;
     const roomsMenu = [['all','Alle romtyper'],['2','2 rom'],['3','3 rom'],['4','4 rom']];
     const priceMenu = [['all','Alle priser'],['4500000','4,5 mill. kr'],['5000000','5 mill. kr'],['6000000','6 mill. kr']];
@@ -30,6 +30,7 @@
       <div class="map-filterbar">
         <label class="map-select"><span>Antall rom</span><select aria-label="Antall rom" data-filter="rooms">${roomsMenu.map(([v,l])=>option(v,l,rooms)).join('')}</select></label>
         <label class="map-select"><span>Makspris</span><select aria-label="Makspris" data-filter="price">${priceMenu.map(([v,l])=>option(v,l,price)).join('')}</select></label>
+        <label class="map-select"><span>Minste areal</span><select data-filter="minArea">${option('all','Alle størrelser',minArea)}${minAreas.map(v => option(v, v + ' m²', minArea)).join('')}</select></label>
         <label class="map-check"><input type="checkbox" data-filter="balcony"${balcony ? ' checked' : ''}> Balkong</label>
         <button type="button" class="map-reset" data-action="clear-filters"${active ? '' : ' disabled'}>Nullstill filtre</button>
       </div>

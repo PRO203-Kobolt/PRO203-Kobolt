@@ -29,7 +29,8 @@ const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
 const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Kveldssol"})[value];
-const emptyFilters = () => ({rooms:"all",price:"all",balcony:false});
+const minAreas = ["50", "55", "60", "70", "80"];
+const emptyFilters = () => ({rooms:"all",price:"all",minArea:"all",balcony:false});
 const labels = ["Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
 const storeKey = "kobolt-fjordtunet-test-v1";
@@ -45,7 +46,12 @@ try {
       Array.isArray(saved.visited) ? saved.visited.includes(step) : step <= Number(saved.reached)
     );
     const f = saved.filters || {};
-    state.filters = {rooms:["2","3","4"].includes(f.rooms) ? f.rooms : "all",price:["4500000","5000000","6000000"].includes(f.price) ? f.price : "all",balcony:f.balcony === true};
+    state.filters = {
+      rooms: ["2","3","4"].includes(f.rooms) ? f.rooms : "all",
+      price: ["4500000","5000000","6000000"].includes(f.price) ? f.price : "all",
+      minArea: minAreas.includes(f.minArea) ? f.minArea : "all",
+      balcony: f.balcony === true
+    };
     state.step = state.submitted ? 6 : (Number(saved.step) || 1);
     if (!canOpen(state.step)) state.step = 2;
     state.visited = [...new Set([1, ...state.visited, state.step])];
@@ -53,8 +59,13 @@ try {
 } catch { /* The demo also works when browser storage is unavailable. */ }
 function save() { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch {} }
 function matches() {
-  const {rooms, price, balcony} = state.filters;
-  return apartments.filter(a => (rooms === "all" || a.rooms === Number(rooms)) && (price === "all" || a.price <= Number(price)) && (!balcony || a.balcony)).sort((a,b) => a.price - b.price);
+  const {rooms, price, minArea, balcony} = state.filters;
+  return apartments.filter(a =>
+    (rooms === "all" || a.rooms === Number(rooms)) &&
+    (price === "all" || a.price <= Number(price)) &&
+    (minArea === "all" || a.area >= Number(minArea)) &&
+    (!balcony || a.balcony)
+  ).sort((a,b) => a.price - b.price);
 }
 const paths = {
   arrow:"M4 12h15m-6-6 6 6-6 6", left:"M20 12H5m6-6-6 6 6 6", up:"m6 15 6-6 6 6", down:"m6 9 6 6 6-6",
