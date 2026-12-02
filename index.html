@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nb">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Boliger i Fjordtunet</title>
+    <style>
+        body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #203b36; }
+        input { display: block; margin-top: 0.25rem; padding: 0.5rem; font: inherit; }
+        li { padding: 0.35rem 0; }
+    </style>
+    <script src="boligfilter.js" defer></script>
 </head>
 <body>
-    
+    <main>
+        <h1>Boliger i Fjordtunet</h1>
+        <label for="makspris">Makspris i kroner</label>
+        <input id="makspris" type="number" min="0" step="1" placeholder="Ingen makspris" disabled>
+        <p id="status" role="status">Henter boliger …</p>
+        <ul id="boligliste"></ul>
+    </main>
 </body>
 </html>
