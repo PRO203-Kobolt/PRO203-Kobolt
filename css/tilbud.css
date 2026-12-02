@@ -1,0 +1,36 @@
+.naerhet.card {
+  margin-top: 24px;
+  padding: 24px 28px;
+}
+.naerhet h2 {
+  margin: 0 0 16px;
+}
+.naerhet ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.naerhet li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+.naerhet .ikon { font-size: 1.4rem; }
+.naerhet .navn { flex: 1; }
+.naerhet .tid { font-weight: 600; white-space: nowrap; }
+
+/* Nettbrett: 2 kolonner */
+@media (max-width: 900px) {
+  .naerhet ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Mobil: 1 kolonne */
+@media (max-width: 560px) {
+  .naerhet.card { padding: 20px; }
+  .naerhet ul { grid-template-columns: 1fr; }
+}
