@@ -38,6 +38,8 @@ h1 { font-weight: 470; letter-spacing: -.045em; line-height: 1.04; color: var(--
 .mast-inner, .wrap { width: min(1328px, calc(100% - clamp(36px, 9vw, 144px))); margin-inline: auto; }
 .mast-inner { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--navy); }
+a.brand { text-decoration: none; }
+a.brand .brand-label { text-decoration: underline; }
 .brand b { font-size: 1.6rem; letter-spacing: -.055em; font-weight: 750; line-height: 1; }
 .brand-sep { width: 1px; height: 24px; background: var(--line); margin-inline: 4px; }
 .brand-label { color: var(--muted); font-size: .85rem; font-weight: 520; }

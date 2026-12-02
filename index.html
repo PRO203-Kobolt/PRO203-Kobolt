@@ -3,37 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183343">
-  <title>EIER Boligvelgeren</title>
+  <meta name="theme-color" content="#c83920">
+  <title>Se våre prosjekter · EIER Boligvelgeren</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/map.css">
-  <link rel="stylesheet" href="css/detail.css">
-  <link rel="stylesheet" href="css/endflow.css">
-  <link rel="stylesheet" href="css/tilbud.css">
+  <link rel="stylesheet" href="css/prosjekter.css">
+  <script src="js/prosjekter.js" defer></script>
+  <script src="js/prosjektoversikt.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#content">Gå til innhold</a>
+<body class="katalog">
+  <a class="skip" href="#prosjekter">Gå til prosjektene</a>
   <header class="mast">
     <div class="mast-inner">
-      <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><b>EIER</b><span class="brand-sep"></span><span class="brand-label">Boligvelgeren</span></div>
-      <div class="deadline"><span class="live-dot"></span><span>Valgfrist <b>27. nov. kl. 12.00</b></span></div>
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <b>EIER</b><span class="brand-sep"></span><span class="brand-label">Boligvelgeren</span>
+      </div>
     </div>
   </header>
   <div class="wrap">
-    <nav class="step-nav" aria-label="Steg i boligvalget"><ol id="steps"></ol></nav>
-    <main id="content" tabindex="-1"></main>
-    <footer class="footer"><span>Team Kobolt · Design Sprint</span><span>Prototype med eksempeldata</span><a href="team.html" target="_blank" rel="noopener">For testleder</a></footer>
-    <p class="personvern">Personvern. Boligvelgeren lagrer ingen opplysninger om deg. Valgene dine forsvinner når du lukker siden, og ingenting sendes til oss.</p>
+    <main id="prosjekter" tabindex="-1">
+      <h1>Se våre prosjekter</h1>
+      <p class="katalog-intro">Velg et av eksempelprosjektene for å utforske boligene og finne dine favoritter.</p>
+      <ul class="prosjektliste" id="prosjektliste"></ul>
+      <noscript>Slå på JavaScript for å se prosjektene og bruke boligvelgeren.</noscript>
+    </main>
+    <footer class="footer">
+      <span>Team Kobolt · PRO203</span>
+      <a href="team.html">For testleder</a>
+    </footer>
   </div>
-  <div id="status" class="toast" role="status" aria-live="polite"></div>
-  <noscript>Slå på JavaScript for å prøve boligvelgeren.</noscript>
-  <script src="js/prosjekter.js"></script>
-  <script src="js/boligfilter.js"></script>
-  <script src="js/building.js"></script>
-  <script src="js/scenes.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/tilbud.js"></script>
-  <script src="js/detail.js"></script>
-  <script src="js/endflow.js"></script>
-  <script src="js/app.js"></script>
-</body></html>
+  <template id="prosjektkort">
+    <li>
+      <a class="prosjektkort">
+        <div class="prosjektbilde"><img alt=""><span class="prosjektsted"></span></div>
+        <div class="prosjekttekst">
+          <h2></h2>
+          <p></p>
+          <span class="prosjektlenke">Åpne boligvelgeren</span>
+        </div>
+      </a>
+    </li>
+  </template>
+</body>
+</html>
