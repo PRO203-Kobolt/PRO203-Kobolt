@@ -10,7 +10,7 @@
     return `<li class="map-result">
       <button class="map-result-open" type="button" data-action="detail" data-id="${unit.id}" aria-label="Åpne bolig ${unit.id}, ${money(unit.price)}">
         <span class="map-result-top"><strong>Bolig ${unit.id}</strong><span>${money(unit.price)}</span></span>
-        <span class="map-result-info">${unit.rooms} rom <span>·</span> ${unit.area} m² <span>·</span> ${unit.floor}. etasje</span>
+        <span class="map-result-info">${unit.rooms} rom <span>·</span> ${unit.area} m² <span>·</span> ${unit.floor}. etasje <span>·</span> ${sunName(unit.sun)}</span>
       </button>
       <button class="map-save${saved ? ' is-saved' : ''}" type="button" data-action="favorite" data-id="${unit.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern bolig '+unit.id+' fra favoritter' : 'Legg bolig '+unit.id+' i favoritter'}">${icon('heart')}</button>
     </li>`;
@@ -18,8 +18,8 @@
 
   window.renderMap = function () {
     const filtered = matches();
-    const { rooms, price, minArea, balcony } = state.filters;
-    const active = rooms !== 'all' || price !== 'all' || minArea !== 'all' || balcony;
+    const { rooms, price, minArea, sun, balcony } = state.filters;
+    const active = hasActiveFilters(state.filters);
     const savedCount = state.favorites.length;
     const roomsMenu = [['all','Alle romtyper'],['2','2 rom'],['3','3 rom'],['4','4 rom']];
     const priceMenu = [['all','Alle priser'],['4500000','4,5 mill. kr'],['5000000','5 mill. kr'],['6000000','6 mill. kr']];
@@ -31,6 +31,7 @@
         <label class="map-select"><span>Antall rom</span><select aria-label="Antall rom" data-filter="rooms">${roomsMenu.map(([v,l])=>option(v,l,rooms)).join('')}</select></label>
         <label class="map-select"><span>Makspris</span><select aria-label="Makspris" data-filter="price">${priceMenu.map(([v,l])=>option(v,l,price)).join('')}</select></label>
         <label class="map-select"><span>Minste areal</span><select data-filter="minArea">${option('all','Alle størrelser',minArea)}${minAreas.map(v => option(v, v + ' m²', minArea)).join('')}</select></label>
+        <label class="map-select"><span>Solforhold</span><select data-filter="sun">${option('all','Alle solforhold',sun)}${sunChoices.map(v => option(v, sunName(v), sun)).join('')}</select></label>
         <label class="map-check"><input type="checkbox" data-filter="balcony"${balcony ? ' checked' : ''}> Balkong</label>
         <button type="button" class="map-reset" data-action="clear-filters"${active ? '' : ' disabled'}>Nullstill filtre</button>
       </div>

@@ -23,6 +23,7 @@ assets/         Prosjektbilde og skrifttype
 | `js/app.js` | Boligdata, priser, invitasjon og navigasjon mellom stegene | (felles – avtal endringer) |
 | `index.html`, `css/style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
 | `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
+| `js/boligfilter.js` | Filtervalg og hvilke boliger som passer (rom, pris, areal, sol, balkong) | Bolig filtrering · Sol filtrering som kjøper |
 | `js/building.js` | Det klikkbare bygningskartet | Bolig visualisering |
 | `js/detail.js`, `css/detail.css` | Boligdetaljer og solslideren | Utforskning av bolig · Sol filtrering som kjøper |
 | `js/scenes.js` | Illustrasjonene av sol og utsikt | Sol filtrering som kjøper · Bolig visualisering |
