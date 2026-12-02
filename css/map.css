@@ -8,6 +8,10 @@
 .map-reset { padding:5px 0; border:0; background:transparent; color:var(--navy,#183343); font-weight:600; font-size:.82rem; text-underline-offset:3px; text-decoration:underline; cursor:pointer; }
 .map-filterbar .map-reset { margin-left:auto; }
 .map-reset:disabled { color:#6a797f; cursor:default; text-decoration:none; }
+.map-exact { margin-bottom:18px; font-size:.88rem; }
+.map-exact summary { cursor:pointer; }
+.map-exact form { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:12px; }
+.map-exact input { width:10rem; max-width:100%; padding:8px; border:1px solid #abb8b8; border-radius:2px; font:inherit; }
 .map-columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr); gap:clamp(14px,2.2vw,30px); align-items:stretch; }
 .map-figure, .map-results { min-width:0; border:1px solid var(--line,#cbd1ce); border-radius:3px; overflow:hidden; background:var(--white,#fff); }
 .map-figure { display:flex; flex-direction:column; }
