@@ -36,3 +36,45 @@ const PROSJEKTER = [
     ]
   }
 ].map(prosjekt => ({...prosjekt, antallBoliger: prosjekt.etasjer * 4}));
+
+const specialUnits = {
+  "5A": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
+  "3C": [4500000, 55, "morning", "Tunet og nabobygget", "Tredje etasje gir mer utsyn enn i første. Boligen vender mot gårdsrommet og har sol tidlig på dagen."],
+  "2B": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i første etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
+  "4D": [4700000, 56, "evening", "Tunet mot vest", "Vestvendt balkong og fjerde etasje trekker prisen opp sammenlignet med de lavere boligene."],
+  "6B": [4800000, 57, "day", "Åsene over nabotakene", "Sjette etasje gir friere sikt over takene. Balkongen får mest lys midt på dagen."]
+};
+
+function fjordtunetBolig(floor, slot) {
+  const baseId = floor + "ABCD"[slot];
+  const id = ({"7A":"5A","5A":"7A","1B":"2B","2B":"1B"})[baseId] || baseId;
+  const sample = specialUnits[id];
+  const windowOnly = id === "1D" || id === "2C";
+  const rooms = sample || windowOnly ? 2 : [3, 4, 2, 3][(floor + slot) % 4];
+  const area = sample ? sample[1] : rooms * 18 + floor + slot;
+  const sun = sample ? sample[2] : ["morning", "day", "evening"][slot % 3];
+  const view = sample ? sample[3] : (floor > 4 ? "Takene og åsene" : floor > 2 ? "Byggene rundt tunet" : "Det grønne gårdsrommet");
+  const price = sample ? sample[0] : windowOnly ? 3700000 + floor * 150000 : (rooms === 2 ? 5000000 : 3900000 + rooms * 450000) + floor * 85000 + slot * 50000;
+  const balcony = !windowOnly && (Boolean(sample) || (floor + slot) % 5 !== 0);
+  const reason = sample ? sample[4] : `Eksempelprisen tar hensyn til ${area} m² i ${floor}. etasje. ${balcony ? "Boligen har egen balkong." : "Her er det utsyn fra vinduet i stuen."}`;
+  return {id, floor, slot, rooms, area, sun, view, price, balcony, reason};
+}
+
+function boligFraPlan(prosjekt, floor, slot) {
+  const [rooms, area, grunnpris, sun, view] = prosjekt.plan[slot];
+  const id = prosjekt.oppgang + floor + "0" + (slot + 1);
+  const price = grunnpris + (floor - 1) * prosjekt.etasjetillegg;
+  const balcony = slot !== 1 || floor > 1;
+  const reason = `Prisen tar utgangspunkt i ${area} m² og plasseringen i ${floor}. etasje. Boligen vender mot ${view.toLowerCase()}.`;
+  return {id, floor, slot, rooms, area, sun, view, price, balcony, reason};
+}
+
+function lagBoliger(prosjekt) {
+  const boliger = [];
+  for (let floor = 1; floor <= prosjekt.etasjer; floor++) {
+    for (let slot = 0; slot < 4; slot++) {
+      boliger.push(prosjekt.plan ? boligFraPlan(prosjekt, floor, slot) : fjordtunetBolig(floor, slot));
+    }
+  }
+  return boliger;
+}

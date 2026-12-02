@@ -1,37 +1,15 @@
 "use strict";
 
-const specialUnits = {
-  "5A": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
-  "3C": [4500000, 55, "morning", "Tunet og nabobygget", "Tredje etasje gir mer utsyn enn i første. Boligen vender mot gårdsrommet og har sol tidlig på dagen."],
-  "2B": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i første etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
-  "4D": [4700000, 56, "evening", "Tunet mot vest", "Vestvendt balkong og fjerde etasje trekker prisen opp sammenlignet med de lavere boligene."],
-  "6B": [4800000, 57, "day", "Åsene over nabotakene", "Sjette etasje gir friere sikt over takene. Balkongen får mest lys midt på dagen."]
-};
-
-const apartments = [];
-for (let floor = 1; floor <= 7; floor++) {
-  for (let slot = 0; slot < 4; slot++) {
-    const baseId = floor + "ABCD"[slot];
-    const id = ({"7A":"5A","5A":"7A","1B":"2B","2B":"1B"})[baseId] || baseId;
-    const sample = specialUnits[id];
-    const windowOnly = id === "1D" || id === "2C";
-    const rooms = sample || windowOnly ? 2 : [3, 4, 2, 3][(floor + slot) % 4];
-    const area = sample ? sample[1] : rooms * 18 + floor + slot;
-    const sun = sample ? sample[2] : ["morning", "day", "evening"][slot % 3];
-    const view = sample ? sample[3] : (floor > 4 ? "Takene og åsene" : floor > 2 ? "Byggene rundt tunet" : "Det grønne gårdsrommet");
-    const price = sample ? sample[0] : windowOnly ? 3700000 + floor * 150000 : (rooms === 2 ? 5000000 : 3900000 + rooms * 450000) + floor * 85000 + slot * 50000;
-    const balcony = !windowOnly && (Boolean(sample) || (floor + slot) % 5 !== 0);
-    const reason = sample ? sample[4] : `Eksempelprisen tar hensyn til ${area} m² i ${floor}. etasje. ${balcony ? "Boligen har egen balkong." : "Her er det utsyn fra vinduet i stuen."}`;
-    apartments.push({id, floor, slot, rooms, area, sun, view, price, balcony, reason});
-  }
-}
+const prosjektId = new URLSearchParams(location.search).get("prosjekt") ?? "fjordtunet";
+const prosjekt = PROSJEKTER.find(p => p.id === prosjektId) || PROSJEKTER[0];
+const apartments = lagBoliger(prosjekt);
 const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
 const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Kveldssol"})[value];
 const labels = ["Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
-const storeKey = "kobolt-fjordtunet-test-v1";
+const storeKey = `kobolt-${prosjekt.id}-test-v1`;
 let state = fresh();
 try {
   const saved = JSON.parse(sessionStorage.getItem(storeKey));
@@ -85,20 +63,20 @@ function titles() {
 function invite() {
   return `<section class="invite" aria-labelledby="project-title">
     <header class="invite-header">
-      <div><p class="eyebrow">Boligvalg · Bygg A</p><h1 id="project-title">Fjordtunet</h1></div>
-      <p class="project-facts">28 leiligheter · 7 etasjer</p>
+      <div><p class="eyebrow">Boligvalg · ${prosjekt.bygg}</p><h1 id="project-title">${prosjekt.navn}</h1></div>
+      <p class="project-facts">${apartments.length} leiligheter · ${prosjekt.etasjer} etasjer</p>
     </header>
     <div class="invite-cover">
       <figure class="invite-visual">
-        <img src="assets/fjordtunet.webp" alt="Illustrasjon av Fjordtunet med balkonger mot fjorden i kveldssol">
+        <img src="${prosjekt.bilde}" alt="${prosjekt.bildeAlt}">
         <figcaption>Prosjektillustrasjon</figcaption>
       </figure>
       <div class="sms">
         <div><p class="sms-from">${icon("message")} SMS fra EIER</p>
           <h2>Du kan nå velge bolig.</h2>
-          <p class="sms-message">Du har meldt interesse for Fjordtunet. Se leilighetene og velg den eller de du helst vil ha.</p>
+          <p class="sms-message">Du har meldt interesse for ${prosjekt.navn}. Se leilighetene og velg den eller de du helst vil ha.</p>
         </div>
-        <div><p class="sms-due"><span>Svarfrist</span><strong>Fredag 27. nov. kl. 12.00</strong></p>
+        <div><p class="sms-due"><span>Svarfrist</span><strong>${prosjekt.frist}</strong></p>
           ${btn("Åpne boligvelgeren " + icon("arrow"), "map")}
         </div>
       </div>
@@ -129,7 +107,7 @@ function draw() {
   document.querySelectorAll("canvas.apt-preview").forEach(c => drawApartmentView(c, lookup(c.dataset.id), 18));
 }
 function render() {
-  document.title = stepLabel(state.step) + " · Fjordtunet · EIER";
+  document.title = `${stepLabel(state.step)} · ${prosjekt.navn} · EIER`;
   const steps = labels.map((_, index) => index + 1).filter(step => step !== 4 || state.favorites.length !== 1);
   document.querySelector("#steps").innerHTML = steps.map((step, index) => {
     const number = index + 1;
@@ -144,7 +122,7 @@ function render() {
   else {
     const [title, intro] = titles();
     const screens = {2:renderMap, 3:renderDetail, 4:renderCompare, 5:renderReview, 6:renderReceipt};
-    main.innerHTML = `<div class="page-heading"><p class="eyebrow">Fjordtunet · Bygg A</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
+    main.innerHTML = `<div class="page-heading"><p class="eyebrow">${prosjekt.navn} · ${prosjekt.bygg}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
   }
   if (state.step === 2) renderBuildingMap(document.querySelector("#building-map"), apartments, matches().map(a => a.id), openUnit);
   if (state.step === 3 || state.step === 4) requestAnimationFrame(draw);
@@ -276,5 +254,11 @@ window.addEventListener("popstate", event => {
   const target = event.state?.eierStep;
   if (Number.isInteger(target) && state.visited.includes(target) && canOpen(target)) visit(target,false);
 });
-try { history.replaceState({eierStep:state.step},""); } catch {}
-render();
+if (prosjektId === prosjekt.id) {
+  const frist = document.querySelector(".deadline b");
+  if (frist) frist.textContent = prosjekt.frist;
+  try { history.replaceState({eierStep:state.step}, ""); } catch {}
+  render();
+} else {
+  location.replace("index.html");
+}

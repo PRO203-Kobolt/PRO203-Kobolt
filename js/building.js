@@ -4,11 +4,10 @@
   const width = 640;
   const height = 400;
   const left = 92;
-  const top = 59;
   const bay = 108;
   const story = 40;
   const right = left + 4 * bay;
-  const base = top + 7 * story;
+  const base = 339;
 
   function installStyles() {
     if (document.getElementById("eier-building-map-css")) return;
@@ -25,7 +24,8 @@
     document.head.append(sheet);
   }
 
-  function drawElevation(canvas, locations, matchingIds) {
+  function drawElevation(canvas, locations, matchingIds, floors) {
+    const top = base - floors * story;
     // Render at a constant high intrinsic resolution. Button coordinates share
     // this drawing's view box so browser zoom and responsive scaling stay aligned.
     const ctx = canvas.getContext("2d");
@@ -78,8 +78,8 @@
     rect(0,0,width,height,sky);
     poly([[0,219],[31,215],[74,195],[117,201],[192,182],[260,206],[327,197],[381,214],[444,190],[485,202],[537,176],[562,180],[595,167],[640,176],[640,320],[0,320]],"#c4d2d2");
     poly([[0,239],[54,223],[103,232],[170,211],[260,243],[363,238],[442,227],[486,235],[540,213],[603,215],[640,207],[640,318],[0,318]],"#afc2c2");
-    rect(0,269,width,56,"#acbfc1");
-    for(let i=0;i<52;i++) {
+    rect(0,269,width,56,prosjekt.id === "parkhagen" ? "#a5b699" : "#acbfc1");
+    for(let i=0;i<52 && prosjekt.id !== "parkhagen";i++) {
       const x=(i*83)%width;
       const y=278+(i*17)%42;
       line(x,y,x+8+i%22,y,"rgba(245,244,225,.50)",.8);
@@ -99,7 +99,7 @@
     // Side elevation, roof parapet, and shallow projecting balconies.
     const depthX=23, depthY=-12;
     poly([[right,top],[right+depthX,top+depthY],[right+depthX,base+depthY],[right,base]],"#9d8b75");
-    for(let floor=0;floor<7;floor++){
+    for(let floor=0;floor<floors;floor++){
       const y=top+floor*story;
       poly([[right+6,y+8],[right+16,y+3],[right+16,y+21],[right+6,y+26]],"#677775");
       line(right,y+story-2,right+depthX,y+story-2+depthY,"#716c5e",1.2);
@@ -111,11 +111,11 @@
     rect(left,top+2,right-left,base-top-2,"#bc9275");
 
     function drawUnit(floor,slot) {
-      const x = left + slot*bay, y = top + (7-floor)*story;
+      const x = left + slot*bay, y = base - floor*story;
       const apartment = locations.get(floor+":"+slot);
       const active = apartment && matchingIds.has(String(apartment.id));
-      const timber = slot===1 || slot===2;
-      rect(x+1,y+3,bay-2,story-4,timber?"#bb9e78":"#b4866b");
+      const timber = prosjekt.id === "parkhagen" || (prosjekt.id === "fjordtunet" && (slot===1 || slot===2));
+      rect(x+1,y+3,bay-2,story-4,timber ? "#bb9e78" : prosjekt.id === "teglverket" ? "#a26953" : "#b4866b");
       if(timber) {
         for(let t=2;t<bay;t+=3) line(x+t,y+4,x+t,y+story-3,"rgba(96,81,62,.29)",.6);
       } else {
@@ -163,13 +163,13 @@
         ctx.strokeRect(x+2,y+3.3,bay-4,story-6.5);
       }
     }
-    for(let floor=1;floor<=7;floor++) for(let slot=0;slot<4;slot++) drawUnit(floor,slot);
+    for(let floor=1;floor<=floors;floor++) for(let slot=0;slot<4;slot++) drawUnit(floor,slot);
     for(let slot=0;slot<=4;slot++) {
       const x=left+slot*bay;
       rect(x-1,top+3,2.5,base-top-5,"#a19783");
     }
-    for(let floor=1;floor<=7;floor++) {
-      const y=top+(7-floor)*story+story/2+4;
+    for(let floor=1;floor<=floors;floor++) {
+      const y=base-floor*story+story/2+4;
       ctx.font="600 11px Arial, sans-serif";
       ctx.textAlign="right";
       ctx.fillStyle="#405466";
@@ -196,8 +196,9 @@
     map.append(canvas);
     const locations = new Map(apartments.map(unit => [unit.floor+":"+unit.slot,unit]));
     const matchingIds = new Set(matches.map(String));
-    drawElevation(canvas, locations, matchingIds);
-    for (let floor=7; floor>=1; floor--) {
+    const floors = Math.max(...apartments.map(unit => unit.floor));
+    drawElevation(canvas, locations, matchingIds, floors);
+    for (let floor=floors; floor>=1; floor--) {
       for (let slot=0; slot<4; slot++) {
         const unit=locations.get(floor+":"+slot);
         if (!unit || !matchingIds.has(String(unit.id))) continue;
@@ -207,7 +208,7 @@
         button.dataset.apartment=String(unit.id);
         button.setAttribute("aria-label", "Vis bolig "+unit.id+", "+floor+". etasje");
         button.style.left=(left+slot*bay)/width*100+"%";
-        button.style.top=(top+(7-floor)*story)/height*100+"%";
+        button.style.top=(base-floor*story)/height*100+"%";
         button.style.width=bay/width*100+"%";
         button.style.height=story/height*100+"%";
         const label=document.createElement("span");
