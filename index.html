@@ -1,11 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="no">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boligvelgeren – EIER</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    
+  <header>
+    <h1>Boligvelgeren</h1>
+    <p>Finn boligen som passer deg – se sol, utsikt og pris før du velger.</p>
+  </header>
+
+  <main>
+    <!-- Bolig filtrering (filtrering.js) -->
+    <section id="filter" class="panel">
+      <h2>Filtrer</h2>
+      <div id="filter-innhold"></div>
+    </section>
+
+    <!-- Sol filtrering som kjøper (sol.js) -->
+    <section id="sol" class="panel">
+      <h2>Sol gjennom dagen</h2>
+      <div id="sol-innhold"></div>
+    </section>
+
+    <!-- Bolig visualisering / Utforskning av bolig (visualisering.js) -->
+    <section id="boliger" class="panel">
+      <h2>Boliger</h2>
+      <div id="bolig-liste" class="bolig-liste"></div>
+    </section>
+
+    <!-- Bolig sammenligning (sammenligning.js) -->
+    <section id="sammenligning" class="panel">
+      <h2>Sammenlign favoritter</h2>
+      <div id="sammenligning-innhold"></div>
+    </section>
+
+    <!-- Offentlig tilbud i nærheten (naerhet.js) -->
+    <section id="naerhet" class="panel">
+      <h2>I nærheten</h2>
+      <div id="naerhet-innhold"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>PRO203 – Team Kobolt · Prototype, ikke ekte data</p>
+  </footer>
+
+  <!-- data.js må lastes først, app.js sist -->
+  <script src="js/data.js"></script>
+  <script src="js/filtrering.js"></script>
+  <script src="js/sol.js"></script>
+  <script src="js/visualisering.js"></script>
+  <script src="js/sammenligning.js"></script>
+  <script src="js/naerhet.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
