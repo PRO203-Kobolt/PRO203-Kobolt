@@ -1,6 +1,6 @@
 # Boligvelgeren – Team Kobolt (PRO203)
 
-Prototype av Boligvelgeren for EIER AS (prosjektet «Fjordtunet»). Startpunktet er prototypen vi testet i design sprinten. I Sprint 1 bygger vi videre på den.
+Prototype av Boligvelgeren for EIER AS. Fjordtunet fra designsprinten, Parkhagen og Teglverket deler samme boligvelger. Hvert eksempelprosjekt har egne boliger, favoritter og kvittering.
 
 Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 
@@ -20,7 +20,8 @@ assets/         Prosjektbilde og skrifttype
 ## Filer og backlog-elementer
 | Fil | Innhold | Backlog-element i Scrumwise |
 |---|---|---|
-| `js/app.js` | Boligdata, priser, invitasjon og navigasjon mellom stegene | (felles – avtal endringer) |
+| `js/prosjekter.js` | Eksempelprosjekter, boligdata og priser | (felles – avtal endringer) |
+| `js/app.js` | Invitasjon, lagring av valg og navigasjon mellom stegene | (felles – avtal endringer) |
 | `index.html`, `css/style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
 | `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
 | `js/boligfilter.js` | Filtervalg og hvilke boliger som passer (rom, pris, areal, sol, balkong) | Bolig filtrering · Sol filtrering som kjøper |

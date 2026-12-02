@@ -88,8 +88,8 @@
     return `<aside class="ef-queue">
       <span class="ef-queue-icon" aria-hidden="true">${icon('layers')}</span>
       <h2>Slik fordeles boligene</h2>
-      <p>Kjøpere med lengre ansiennitet blir vurdert først. I dette eksempelet er du <strong>nummer 12 i køen</strong>.</p>
-      <div class="ef-queue-line" aria-hidden="true"><span>1</span><i></i><span>…</span><i></i><span>11</span><i></i><strong>12</strong><i></i><span>13</span></div>
+      <p>Kjøpere med lengre ansiennitet blir vurdert først. I dette eksempelet er du <strong>nummer ${prosjekt.koPlass} i køen</strong>.</p>
+      <div class="ef-queue-line" aria-hidden="true"><span>1</span><i></i><span>…</span><i></i><span>${prosjekt.koPlass - 1}</span><i></i><strong>${prosjekt.koPlass}</strong><i></i><span>${prosjekt.koPlass + 1}</span></div>
       <p>Når det blir din tur, sjekkes førstevalget ditt først. Er boligen tatt, går turen videre til neste bolig på listen din.</p>
     </aside>`;
   }
@@ -121,7 +121,7 @@
   function allocationsFor(list) {
     // Fix which homes are taken independently of the buyer's order. Include the
     // storyboard homes when selected, and adapt to a different set of favourites.
-    const baseIds = ['5A', '3C', '2B'];
+    const baseIds = prosjekt.id === 'fjordtunet' ? ['5A', '3C', '2B'] : [];
     const chosenIds = list.map(apt => apt.id);
     const fixedOrder = [...new Set([
       ...baseIds.filter(id => chosenIds.includes(id)),
@@ -171,7 +171,7 @@
         'Boligvalget er sendt i prototypen',
         `<h3>Valgt bolig</h3>${selectedHome(apt)}
         <div class="ef-receipt-next"><h3>Hva skjer nå?</h3>
-          <p>I eksempelet er du nummer 12 i køen. Du kan få bolig ${escape(apt.id)} hvis den fortsatt er ledig når det blir din tur.</p>
+          <p>I eksempelet er du nummer ${prosjekt.koPlass} i køen. Du kan få bolig ${escape(apt.id)} hvis den fortsatt er ledig når det blir din tur.</p>
         </div>`
       );
     }
@@ -180,7 +180,7 @@
       'Ønskelisten er sendt i prototypen',
       `<h3>Rekkefølgen du sendte</h3>
         <ol class="ef-rank-list">${list.map((apt, i) => rankedRow(apt, i, list.length, false)).join('')}</ol>
-        <div class="ef-receipt-next"><h3>Hva skjer nå?</h3><p>I eksempelet er du nummer 12 i køen. Hvilken bolig du kan få, avhenger av valgene til de elleve foran deg.</p></div>
+        <div class="ef-receipt-next"><h3>Hva skjer nå?</h3><p>I eksempelet er du nummer ${prosjekt.koPlass} i køen. Hvilken bolig du kan få, avhenger av valgene til kjøperne foran deg.</p></div>
         ${outcomeBars(list, examples)}
         <details class="ef-scenarios">
           <summary>Se tre eksempler på fordeling</summary>
@@ -194,7 +194,7 @@
     return `<section class="ef-receipt">
       <div class="ef-confirmation">
         <span class="ef-confirm-icon" aria-hidden="true">${icon('check')}</span>
-        <div><h2>${title}</h2><p>Du har fått en lokal kvittering for den simulerte innsendingen.</p></div>
+        <div><h2>${title}</h2><p>Du har fått en lokal kvittering for den simulerte innsendingen i ${prosjekt.navn}.</p></div>
       </div>
       <div class="ef-receipt-body">${body}</div>
     </section>

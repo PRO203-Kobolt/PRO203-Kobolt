@@ -112,13 +112,17 @@
     }
     ridge(horizon - 35, 30, 60 + shift, rgb([150, 176, 177], [183, 172, 157], warm));
     ridge(horizon - 13, 21, 230 + shift, rgb([127, 157, 155], [153, 154, 138], warm));
-    const water = ctx.createLinearGradient(0, horizon, 0, horizon + 55);
-    water.addColorStop(0, rgb([176, 197, 191], [217, 191, 154], warm));
-    water.addColorStop(1, rgb([127, 158, 153], [166, 163, 140], warm));
-    rect(0, horizon + 5, 1000, 65, water);
-    for (let i = 0; i < 95; i++) {
-      const x = skyRandom() * 1000, y = horizon + 8 + skyRandom() * 25;
-      line(x, y, x + skyRandom() * 22 + 2, y, "rgba(245,235,206,.32)", .8);
+    if (prosjekt.id === "parkhagen") {
+      ridge(horizon + 5, 14, shift, rgb([126, 150, 115], [151, 160, 118], warm));
+    } else {
+      const water = ctx.createLinearGradient(0, horizon, 0, horizon + 55);
+      water.addColorStop(0, rgb([176, 197, 191], [217, 191, 154], warm));
+      water.addColorStop(1, rgb([127, 158, 153], [166, 163, 140], warm));
+      rect(0, horizon + 5, 1000, 65, water);
+      for (let i = 0; i < 95; i++) {
+        const x = skyRandom() * 1000, y = horizon + 8 + skyRandom() * 25;
+        line(x, y, x + skyRandom() * 22 + 2, y, "rgba(245,235,206,.32)", .8);
+      }
     }
     ridge(horizon + 39, 13, shift, rgb([119, 143, 126], [148, 145, 113], warm));
     rect(0, 363, 1000, 200, rgb([146, 151, 127], [156, 145, 111], warm));
