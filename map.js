@@ -1,0 +1,54 @@
+(function () {
+  "use strict";
+
+  function option(value, label, selected) {
+    return '<option value="' + value + '"' + (String(selected) === value ? ' selected' : '') + '>' + label + '</option>';
+  }
+
+  function apartmentRow(unit) {
+    const saved = state.favorites.includes(unit.id);
+    return `<li class="map-result">
+      <button class="map-result-open" type="button" data-action="detail" data-id="${unit.id}" aria-label="Åpne bolig ${unit.id}, ${money(unit.price)}">
+        <span class="map-result-top"><strong>Bolig ${unit.id}</strong><span>${money(unit.price)}</span></span>
+        <span class="map-result-info">${unit.rooms} rom <span>·</span> ${unit.area} m² <span>·</span> ${unit.floor}. etasje</span>
+      </button>
+      <button class="map-save${saved ? ' is-saved' : ''}" type="button" data-action="favorite" data-id="${unit.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern bolig '+unit.id+' fra favoritter' : 'Legg bolig '+unit.id+' i favoritter'}">${icon('heart')}</button>
+    </li>`;
+  }
+
+  window.renderMap = function () {
+    const filtered = matches();
+    const { rooms, price, balcony } = state.filters;
+    const active = String(rooms) !== 'all' || String(price) !== 'all' || balcony;
+    const savedCount = state.favorites.length;
+    const roomsMenu = [['all','Alle romtyper'],['2','2 rom'],['3','3 rom'],['4','4 rom']];
+    const priceMenu = [['all','Alle priser'],['4500000','4,5 mill. kr'],['5000000','5 mill. kr'],['6000000','6 mill. kr']];
+    const results = filtered.length
+      ? '<ul class="map-results-list" aria-label="Boliger sortert etter pris">' + filtered.map(apartmentRow).join('') + '</ul>'
+      : '<div class="map-no-results"><strong>Ingen boliger passer akkurat nå.</strong><p>Prøv en høyere makspris eller færre filtre.</p><button type="button" class="map-reset" data-action="clear-filters">Nullstill filtre</button></div>';
+    return `<section class="apartment-map-step" aria-label="Velg bolig i bygget">
+      <div class="map-filterbar">
+        <label class="map-select"><span>Antall rom</span><select aria-label="Antall rom" data-filter="rooms">${roomsMenu.map(([v,l])=>option(v,l,rooms)).join('')}</select></label>
+        <label class="map-select"><span>Makspris</span><select aria-label="Makspris" data-filter="price">${priceMenu.map(([v,l])=>option(v,l,price)).join('')}</select></label>
+        <label class="map-check"><input type="checkbox" data-filter="balcony"${balcony ? ' checked' : ''}> Balkong</label>
+        <button type="button" class="map-reset" data-action="clear-filters"${active ? '' : ' disabled'}>Nullstill filtre</button>
+      </div>
+      <div class="map-columns">
+        <section class="map-figure" aria-label="Fasade med valgbare leiligheter">
+          <div id="building-map"></div>
+          <div class="map-figure-caption"><span class="map-key"><i></i> Passer valgene dine</span><span class="map-key"><i class="map-key-other"></i> Øvrige boliger</span></div>
+        </section>
+        <section class="map-results" aria-label="Liste over aktuelle boliger">
+          <div class="map-results-head"><h2>${filtered.length} ${filtered.length === 1 ? 'bolig' : 'boliger'}</h2><span>Laveste pris først</span></div>
+          ${results}
+        </section>
+      </div>
+      <div class="map-footer">
+        <span class="map-favorites-count">${icon('heart')} ${savedCount} ${savedCount === 1 ? 'favoritt' : 'favoritter'}</span>
+        ${savedCount
+          ? `<div class="map-actions">${favoriteActions()}</div>`
+          : '<span class="map-hint">Legg til en bolig for å gå videre.</span>'}
+      </div>
+    </section>`;
+  };
+})();

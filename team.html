@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kobolts kjøreplan og testark</title>
+  <style>
+    @font-face { font-family:"DM Sans"; src:url("assets/DM-Sans.ttf") format("truetype"); font-weight:100 1000; font-display:swap; }
+    :root { color-scheme:light; --paper:#f7f6f2; --ink:#192e39; --muted:#52636a; --line:#cbd1ce; --tint:#e6ebe7; --navy:#183343; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "DM Sans","Segoe UI",Arial,sans-serif; }
+    main { width:min(100% - 40px, 960px); margin:24px auto 70px; }
+    nav,.actions { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    nav { justify-content:space-between; padding:0 0 16px; border-bottom:1px solid var(--line); }
+    a { color:var(--navy); text-underline-offset:4px; }
+    button,.launch { display:inline-block; border:1px solid var(--navy); border-radius:2px; padding:9px 14px; font:inherit; font-weight:600; color:var(--navy); background:transparent; cursor:pointer; }
+    .launch { color:white; background:var(--navy); text-decoration:none; }
+    button:hover { background:var(--tint); } .launch:hover { background:#2b4a5b; }
+    :focus-visible { outline:3px solid #427a99; outline-offset:2px; }
+    h1,h2 { color:var(--navy); font-weight:480; letter-spacing:-.045em; line-height:1.1; text-wrap:balance; }
+    h1 { font-size:clamp(38px,6vw,64px); margin:clamp(28px,4vw,52px) 0 14px; }
+    h2 { font-size:clamp(27px,3.3vw,38px); margin:34px 0 12px; }
+    h3 { font-size:1.1rem; line-height:1.3; margin:24px 0 6px; }
+    p { margin:8px 0; } .intro { font-size:1.12rem; max-width:68ch; }
+    ol { margin:10px 0; padding-left:1.7em; } li { padding-left:3px; margin:5px 0; }
+    table { background:white; border-collapse:collapse; width:100%; margin:12px 0; }
+    th,td { border-bottom:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; }
+    thead th { font-size:.88rem; color:white; background:var(--navy); }
+    tbody th { width:7.3em; white-space:nowrap; } .roles tbody th { width:4.3em; }
+    #testark { margin-top:48px; padding-top:2px; border-top:2px solid var(--navy); }
+    blockquote { margin:12px 0; padding:13px 19px; border-left:4px solid var(--navy); background:var(--tint); font-size:1.12rem; line-height:1.55; }
+    .score { table-layout:fixed; } .score col:first-child { width:9%; } .score col.code { width:14%; }
+    .score th,.score td { font-size:.9rem; }
+    .score select,.score textarea { width:100%; background:white; font:inherit; color:var(--ink); border:1px solid #acb8b9; border-radius:2px; padding:5px; }
+    .score textarea { min-height:46px; resize:vertical; display:block; }
+    .print-value { display:none; }
+    .fine { color:var(--muted); font-size:.91rem; }
+    @media (max-width:600px) {
+      main { width:calc(100% - 28px); }
+      td,th { padding:7px 5px; } .schedule tbody th { width:5.4em; white-space:normal; }
+      .score col:first-child { width:12%; } .score col.code { width:15%; }
+      .score thead th { font-size:.74rem; overflow-wrap:anywhere; }
+      .score td { padding:7px 2px; } .score select { padding:4px 0; }
+    }
+    @page { size:A4; margin:13mm 15mm; }
+    @media print {
+      body { background:white; color:#192e39; font-size:10pt; line-height:1.28; }
+      main { width:100%; margin:0; }
+      nav,.actions,.screen-only { display:none; }
+      h1 { font-size:29pt; margin:0 0 5mm; } h2 { font-size:20pt; margin:5mm 0 2mm; }
+      h3 { font-size:12pt; margin:4mm 0 1mm; } p,.intro { font-size:10pt; margin:2mm 0; }
+      ol { margin:1mm 0; } li { margin:1.2mm 0; }
+      table { margin:2mm 0; } th,td { padding:2mm; } th { font-size:9pt; }
+      thead th { color:#183343; background:#eee; font-size:9pt; } tr { break-inside:avoid; }
+      #testark { break-before:page; margin:0; padding:0; border:0; } #testark h2 { margin-top:0; }
+      blockquote { background:none; font-size:11pt; margin:3mm 0; padding:1mm 3mm; }
+      .fine { font-size:9pt; } .score th,.score td { font-size:9pt; }
+      .score select,.score textarea { display:none; } .print-value { display:block; white-space:pre-wrap; overflow-wrap:anywhere; }
+      .score tbody tr { height:13mm; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav aria-label="Teamverktøy">
+    <a class="launch" href="index.html">Åpne boligvelgeren</a>
+    <div class="actions"><a href="#testark">Til testarket</a><button type="button" id="print">Skriv ut</button></div>
+  </nav>
+  <section aria-labelledby="plan-title">
+    <h1 id="plan-title">Kjøreplan for Kobolt</h1>
+    <p class="intro">Onsdag 25. november skal dere gjøre «Se sola før du signerer» klar til fem individuelle brukertester. En kjøper skal kunne åpne invitasjonen, velge blant boligene og forklare kvitteringen med egne ord.</p>
+    <h2>Onsdagens gjennomkjøring</h2>
+    <p>Bruk øvelsen med tre favoritter til de seks storyboardrutene og skjermbildene til figur 11. Med to eller tre favoritter kan kjøperen også gå rett til rangeringen.</p>
+    <table class="schedule">
+      <thead><tr><th>Varighet</th><th>Arbeid</th><th>Klar når</th></tr></thead>
+      <tbody>
+        <tr><th>15 min</th><td>Les de tre sprintspørsmålene på s. 8 i Dok1 sammen. Velg hvem som syr sammen flyten og hvem som leder piloten.</td><td>Alle vet hvilken handling deres rute må støtte.</td></tr>
+        <tr><th>35 min</th><td>Prøv hver rute i prototypen. Sammenlign bolig-ID, etasje, pris og solforhold på tvers av skjermene.</td><td>Den samme boligen kan gjenkjennes hele veien.</td></tr>
+        <tr><th>20 min</th><td>Kjør alle seks rutene i ett strekk. Bytt førstevalg like før innsending. Prøv på telefon og PC.</td><td>Kvitteringen gjengir den endrede rekkefølgen.</td></tr>
+        <tr><th>20 min</th><td>La én person prøve torsdagens scenario. Intervjueren venter med oppfølgingsspørsmål til personen har prøvd selv.</td><td>Dere ser hvor piloten stopper og hører hvordan utfallet blir tolket.</td></tr>
+        <tr><th>20 min</th><td>Rett det viktigste stoppunktet, prøv den endrede delen på nytt og velg samme versjon til alle fem.</td><td>Testlenke, skjermbilder og én begrunnet beslutning er klare.</td></tr>
+      </tbody>
+    </table>
+    <h3>Sjekk hver storyboardrute</h3>
+    <p>Initialene følger skissene. Avtal arbeidsfordelingen selv. Den sjuende personen kan knytte skjermene sammen og kontrollere hele reisen.</p>
+    <table class="roles">
+      <thead><tr><th>Rute</th><th>Hva skal fungere?</th></tr></thead>
+      <tbody>
+        <tr><th>1 · TM</th><td>Les SMS-en, finn fristen og åpne prosjektet.</td></tr>
+        <tr><th>2 · AM</th><td>Bruk filtrene. Se hvilke leiligheter i bygget som passer.</td></tr>
+        <tr><th>3 · SD</th><td>Flytt tiden fra morgen til kveld. Se forskjell på sol og utsikt fra to ulike boliger.</td></tr>
+        <tr><th>4 · HM</th><td>Velg tre favoritter. Sammenlign pris, etasje og solforhold.</td></tr>
+        <tr><th>5 · FJ</th><td>Les om ansiennitet. Flytt andrevalget øverst og kontroller listen.</td></tr>
+        <tr><th>6 · JH</th><td>Send inn og finn den valgte rekkefølgen igjen. Forklar hva køplassen betyr for en mulig tildeling.</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">Boligene, prisene, solforholdene, køen og fristen er eksempeldata. Innsendingen simuleres lokalt. Fortell deltakeren at dette er en prototype.</p>
+  </section>
+  <section id="testark" aria-labelledby="test-title">
+    <h2 id="test-title">Testark for torsdag 26. november</h2>
+    <p>Test én person av gangen. La én intervjue og én notere. Bruk omtrent 15 minutter per deltaker. Start på SMS-en med et tomt valg hver gang.</p>
+    <h3>Hovedøvelse med tre favoritter</h3>
+    <blockquote>Du kan bruke inntil fem millioner og liker å spise ute på balkongen etter jobb. Nå får du en melding fra EIER. Finn tre boliger du kunne bodd i, sammenlign dem og sett dem i den rekkefølgen du ønsker. Tenk gjerne høyt underveis.</blockquote>
+    <h3>Tre hypoteser å undersøke</h3>
+    <ol>
+      <li><strong>Sol og utsikt.</strong> Kjøperen kan velge mellom to leiligheter ut fra synlige forskjeller. Spør «Hva gjorde at du foretrakk den ene etter jobb?»</li>
+      <li><strong>Fordeling.</strong> Kjøperen forstår hvordan ansiennitet påvirker tildelingen. Spør «En annen kjøper med lengre ansiennitet har samme førstevalg. Hva tror du skjer?»</li>
+      <li><strong>Rangering.</strong> Kjøperen kan endre rekkefølgen og kjenne igjen innsendingen. Be dem flytte andrevalget øverst før innsending. Spør ved kvitteringen «Hva sendte du inn? Hva forventer du å få vite senere?»</li>
+    </ol>
+    <h3>Ekstraoppgave etter kvitteringen</h3>
+    <p>Start en ny runde. Si «Denne gangen er det bare én bolig du vil ha. Vis meg hva du ville gjort.» La deltakeren prøve selv. Noter i fritekstfeltet om de finner veien til bekreftelse og kjenner igjen den ene boligen på kvitteringen.</p>
+    <h3>Observasjoner fra de fem testene</h3>
+    <p><b>U</b> = uten hjelp · <b>H</b> = med hjelp · <b>S</b> = stoppet eller misforstod · <b>–</b> = ikke observert. Skriv hva personen faktisk gjorde eller sa, og noter hvilken hjelp som eventuelt ble gitt.</p>
+    <table class="score">
+      <colgroup><col><col class="code"><col class="code"><col class="code"><col></colgroup>
+      <thead><tr><th scope="col">Person</th><th scope="col">Sol og utsikt</th><th scope="col">Fordeling</th><th scope="col">Rangering</th><th scope="col">Handling, ordrett sitat eller hjelp</th></tr></thead>
+      <tbody id="observations"></tbody>
+    </table>
+    <div class="actions"><button type="button" id="download">Last ned utfylte notater</button><span class="fine">Last ned før du lukker siden.</span></div>
+    <h3>Etter siste deltaker</h3>
+    <p>Tell U, H og S per spørsmål. Beskriv observerte mønstre og unntak på s. 16 i Dok1. Velg én endring, koble den til en konkret observasjon og skriv hva dere vil undersøke i neste test. Ta vare på prototypens før- og etterversjon.</p>
+  </section>
+</main>
+<script>
+  const subjects = ['Sol og utsikt', 'Fordeling', 'Rangering'];
+  const observations = document.querySelector('#observations');
+  for (let number = 1; number <= 5; number += 1) {
+    const row = observations.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = 'P' + number;
+    row.appendChild(label);
+    for (const subject of subjects) {
+      const cell = row.insertCell();
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', label.textContent + ', ' + subject);
+      for (const code of ['', 'U', 'H', 'S', '–']) select.add(new Option(code, code));
+      cell.append(select);
+      addPrintableValue(cell, select);
+    }
+    const cell = row.insertCell();
+    const note = document.createElement('textarea');
+    note.rows = 2;
+    note.setAttribute('aria-label', 'Observasjon for ' + label.textContent);
+    cell.append(note);
+    addPrintableValue(cell, note);
+  }
+  function addPrintableValue(cell, control) {
+    const value = document.createElement('span');
+    value.className = 'print-value';
+    value.setAttribute('aria-hidden', 'true');
+    control.addEventListener('input', () => { value.textContent = control.value; });
+    cell.append(value);
+  }
+  document.querySelector('#print').addEventListener('click', () => window.print());
+  document.querySelector('#download').addEventListener('click', () => {
+    const lines = ['Kobolt · Se sola før du signerer', 'Brukertester · 26. november 2026', 'U = uten hjelp | H = med hjelp | S = stoppet eller misforstod | – = ikke observert', ''];
+    for (const row of observations.rows) {
+      lines.push(row.querySelector('th').textContent);
+      row.querySelectorAll('select').forEach((select, index) => lines.push(subjects[index] + '  ' + (select.value || '[tomt]')));
+      lines.push(row.querySelector('textarea').value, '');
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Kobolt-brukertester.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+</script>
+</body>
+</html>
