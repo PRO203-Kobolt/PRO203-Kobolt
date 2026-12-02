@@ -47,5 +47,6 @@ window.renderDetail = function renderDetail() {
         <button type="button" class="detail-back" data-action="map">${icon("left")} Tilbake til kartet</button>
       </div>
     </section>
-  </div>`;
+  </div>
+  ${tilbudHTML()}`;
 };
