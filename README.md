@@ -5,12 +5,13 @@ Prototype av Boligvelgeren for EIER AS. Fjordtunet fra designsprinten, Parkhagen
 Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 
 ## Kjør prosjektet
-Åpne `index.html` i nettleseren. Med VS Code: høyreklikk → *Open with Live Server*.
+Åpne [prosjektoversikten](index.html) i nettleseren og velg et prosjekt. For å teste invitasjonen fra SMS kan du gå rett til [Fjordtunet](boligvelger.html?prosjekt=fjordtunet). Begge innganger fungerer offline.
 `team.html` er kjøreplanen og testarket for testleder.
 
 ## Mappestruktur
 ```
-index.html      Startsiden – åpne denne i nettleseren
+index.html      Prosjektoversikt – åpne denne i nettleseren
+boligvelger.html Invitasjon og boligvalg for valgt prosjekt
 team.html       Kjøreplan og testark for testleder
 css/            Utseende (én fil per del av appen)
 js/             Logikk (én fil per del av appen)
@@ -22,7 +23,8 @@ assets/         Prosjektbilde og skrifttype
 |---|---|---|
 | `js/prosjekter.js` | Eksempelprosjekter, boligdata og priser | (felles – avtal endringer) |
 | `js/app.js` | Invitasjon, lagring av valg og navigasjon mellom stegene | (felles – avtal endringer) |
-| `index.html`, `css/style.css` | Rammen, topptekst, bunntekst og forsiden | (felles – avtal endringer) |
+| `index.html`, `js/prosjektoversikt.js`, `css/prosjekter.css` | Forside med prosjektkort | Prosjektoversikt |
+| `boligvelger.html`, `css/style.css` | Rammen, topptekst og bunntekst i boligvelgeren | (felles – avtal endringer) |
 | `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
 | `js/boligfilter.js` | Filtervalg og hvilke boliger som passer (rom, pris, areal, sol, balkong) | Bolig filtrering · Sol filtrering som kjøper |
 | `js/building.js` | Det klikkbare bygningskartet | Bolig visualisering |
@@ -31,7 +33,7 @@ assets/         Prosjektbilde og skrifttype
 | `js/endflow.js`, `css/endflow.css` | Sammenligning, rangering, kø og kvittering | Bolig sammenligning |
 | *(ny fil i `js/`)* | Skoler, barnehager, kollektiv osv. | Offentlig tilbud i nærheten |
 
-Ny JS-fil? Legg den i `js/` og legg til en `<script src="js/...">`-linje i `index.html` **før** `js/app.js`.
+Ny JS-fil til boligvelgeren? Legg den i `js/` og last den i `boligvelger.html` **før** `js/app.js`.
 
 Prøv å holde deg i filene til ditt backlog-element. Da unngår vi merge-konflikter.
 
