@@ -8,7 +8,7 @@
         body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #203b36; }
         fieldset { border: 0; margin: 0; padding: 0; }
         label { display: block; margin-top: 0.75rem; }
-        input { display: block; margin-top: 0.25rem; padding: 0.5rem; font: inherit; }
+        input, select { display: block; margin-top: 0.25rem; padding: 0.5rem; font: inherit; }
         li { padding: 0.35rem 0; }
     </style>
     <script src="boligfilter.js" defer></script>
@@ -22,6 +22,10 @@
             <input id="makspris" type="number" min="0" step="1" placeholder="Ingen makspris">
             <label for="minsteareal">Minste areal i m²</label>
             <input id="minsteareal" type="number" min="0" step="any" placeholder="Alle størrelser">
+            <label for="antallrom">Antall rom</label>
+            <select id="antallrom">
+                <option value="">Alle</option>
+            </select>
         </fieldset>
         <p id="status" role="status">Henter boliger …</p>
         <ul id="boligliste"></ul>

@@ -28,5 +28,25 @@
     "solforhold": "Sol midt på dagen",
     "utsikt": "Det grønne gårdsrommet",
     "balkong": true
+  },
+  {
+    "id": "1C",
+    "etasje": 1,
+    "rom": 3,
+    "arealM2": 57,
+    "pris": 5435000,
+    "solforhold": "Kveldssol",
+    "utsikt": "Det grønne gårdsrommet",
+    "balkong": true
+  },
+  {
+    "id": "1A",
+    "etasje": 1,
+    "rom": 4,
+    "arealM2": 73,
+    "pris": 5785000,
+    "solforhold": "Morgensol",
+    "utsikt": "Det grønne gårdsrommet",
+    "balkong": true
   }
 ]
