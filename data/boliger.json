@@ -1,0 +1,32 @@
+[
+  {
+    "id": "5A",
+    "etasje": 7,
+    "rom": 2,
+    "arealM2": 59,
+    "pris": 4900000,
+    "solforhold": "Kveldssol",
+    "utsikt": "Fjorden og åsene",
+    "balkong": true
+  },
+  {
+    "id": "3C",
+    "etasje": 3,
+    "rom": 2,
+    "arealM2": 55,
+    "pris": 4500000,
+    "solforhold": "Morgensol",
+    "utsikt": "Tunet og nabobygget",
+    "balkong": true
+  },
+  {
+    "id": "2B",
+    "etasje": 1,
+    "rom": 2,
+    "arealM2": 50,
+    "pris": 4100000,
+    "solforhold": "Sol midt på dagen",
+    "utsikt": "Det grønne gårdsrommet",
+    "balkong": true
+  }
+]
