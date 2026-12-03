@@ -206,14 +206,15 @@
         button.type="button";
         button.className="eier-unit-hit";
         button.dataset.apartment=String(unit.id);
-        button.setAttribute("aria-label", "Vis bolig "+unit.id+", "+floor+". etasje");
+        const saved = state.favorites.includes(unit.id);
+        button.setAttribute("aria-label", "Vis bolig " + unit.id + ", " + floor + ". etasje" + (saved ? ", i favoritter" : ""));
         button.style.left=(left+slot*bay)/width*100+"%";
         button.style.top=(base-floor*story)/height*100+"%";
         button.style.width=bay/width*100+"%";
         button.style.height=story/height*100+"%";
         const label=document.createElement("span");
         label.className="eier-unit-badge";
-        label.textContent=unit.id;
+        label.textContent = saved ? "♥ " + unit.id : unit.id;
         button.append(label);
         button.addEventListener("click",()=>onSelect(unit.id));
         map.append(button);
