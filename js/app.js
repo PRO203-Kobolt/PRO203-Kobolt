@@ -182,7 +182,7 @@ function askReset() {
   const dialog = document.createElement("dialog");
   dialog.className = "reset-dialog";
   dialog.setAttribute("aria-labelledby","reset-title");
-  dialog.innerHTML = '<h2 id="reset-title">Start en ny testrunde?</h2><p>Valgene fra denne runden blir tømt.</p><div class="actions"><button class="btn secondary" value="cancel">Avbryt</button><button class="btn" value="start">Start på nytt</button></div>';
+  dialog.innerHTML = '<h2 id="reset-title">Vil du starte på nytt?</h2><p>Favorittene og rekkefølgen din blir slettet.</p><div class="actions"><button class="btn secondary" value="cancel">Avbryt</button><button class="btn" value="start">Start på nytt</button></div>';
   dialog.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (button) dialog.close(button.value);

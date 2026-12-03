@@ -198,6 +198,6 @@
       </div>
       <div class="ef-receipt-body">${body}</div>
     </section>
-    <div class="ef-actions ef-restart">${btn('Start en ny testrunde', 'reset', true)}</div>`;
+    <div class="ef-actions ef-restart">${btn('Start på nytt', 'reset', true)}</div>`;
   }
 })();
