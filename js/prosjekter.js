@@ -38,18 +38,25 @@ const PROSJEKTER = [
 ].map(prosjekt => ({...prosjekt, antallBoliger: prosjekt.etasjer * 4}));
 
 const specialUnits = {
-  "5A": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
-  "3C": [4500000, 55, "morning", "Tunet og nabobygget", "Tredje etasje gir mer utsyn enn i første. Boligen vender mot gårdsrommet og har sol tidlig på dagen."],
-  "2B": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i første etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
-  "4D": [4700000, 56, "evening", "Tunet mot vest", "Vestvendt balkong og fjerde etasje trekker prisen opp sammenlignet med de lavere boligene."],
-  "6B": [4800000, 57, "day", "Åsene over nabotakene", "Sjette etasje gir friere sikt over takene. Balkongen får mest lys midt på dagen."]
+  "701": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
+  "303": [4500000, 55, "morning", "Tunet og nabobygget", "Tredje etasje gir mer utsyn enn i første. Boligen vender mot gårdsrommet og har sol tidlig på dagen."],
+  "102": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i første etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
+  "404": [4700000, 56, "evening", "Tunet mot vest", "Vestvendt balkong og fjerde etasje trekker prisen opp sammenlignet med de lavere boligene."],
+  "602": [4800000, 57, "day", "Åsene over nabotakene", "Sjette etasje gir friere sikt over takene. Balkongen får mest lys midt på dagen."]
 };
 
+function bolignummer(floor, slot) {
+  return String(100 * floor + slot + 1);
+}
+
+// Fire boliger i Fjordtunet hadde en bokstavkode som avvek fra plasseringen.
+const gamleKoder = {"701": "5A", "501": "7A", "102": "2B", "202": "1B"};
+
 function fjordtunetBolig(floor, slot) {
-  const baseId = floor + "ABCD"[slot];
-  const id = ({"7A":"5A","5A":"7A","1B":"2B","2B":"1B"})[baseId] || baseId;
+  const id = bolignummer(floor, slot);
+  const previousId = gamleKoder[id] ?? floor + "ABCD"[slot];
   const sample = specialUnits[id];
-  const windowOnly = id === "1D" || id === "2C";
+  const windowOnly = id === "104" || id === "203";
   const rooms = sample || windowOnly ? 2 : [3, 4, 2, 3][(floor + slot) % 4];
   const area = sample ? sample[1] : rooms * 18 + floor + slot;
   const sun = sample ? sample[2] : ["morning", "day", "evening"][slot % 3];
@@ -57,16 +64,17 @@ function fjordtunetBolig(floor, slot) {
   const price = sample ? sample[0] : windowOnly ? 3700000 + floor * 150000 : (rooms === 2 ? 5000000 : 3900000 + rooms * 450000) + floor * 85000 + slot * 50000;
   const balcony = !windowOnly && (Boolean(sample) || (floor + slot) % 5 !== 0);
   const reason = sample ? sample[4] : `Eksempelprisen tar hensyn til ${area} m² i ${floor}. etasje. ${balcony ? "Boligen har egen balkong." : "Her er det utsyn fra vinduet i stuen."}`;
-  return {id, floor, slot, rooms, area, sun, view, price, balcony, reason};
+  return {id, previousId, floor, slot, rooms, area, sun, view, price, balcony, reason};
 }
 
 function boligFraPlan(prosjekt, floor, slot) {
   const [rooms, area, grunnpris, sun, view] = prosjekt.plan[slot];
-  const id = prosjekt.oppgang + floor + "0" + (slot + 1);
+  const id = bolignummer(floor, slot);
+  const previousId = prosjekt.oppgang + id;
   const price = grunnpris + (floor - 1) * prosjekt.etasjetillegg;
   const balcony = slot !== 1 || floor > 1;
   const reason = `Prisen tar utgangspunkt i ${area} m² og plasseringen i ${floor}. etasje. Boligen vender mot ${view.toLowerCase()}.`;
-  return {id, floor, slot, rooms, area, sun, view, price, balcony, reason};
+  return {id, previousId, floor, slot, rooms, area, sun, view, price, balcony, reason};
 }
 
 function lagBoliger(prosjekt) {
