@@ -38,16 +38,15 @@ const PROSJEKTER = [
 ].map(prosjekt => ({...prosjekt, antallBoliger: prosjekt.etasjer * 4}));
 
 const specialUnits = {
-  "5A": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
+  "5A": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, femte etasje og vestvendt balkong gir høyere pris enn de mindre boligene mot gårdsrommet."],
   "3C": [4500000, 55, "morning", "Tunet og nabobygget", "Tredje etasje gir mer utsyn enn i første. Boligen vender mot gårdsrommet og har sol tidlig på dagen."],
-  "2B": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i første etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
+  "2B": [4100000, 50, "day", "Det grønne gårdsrommet", "Denne toromsen i andre etasje har mindre areal og mer skjermet utsyn mot gårdsrommet."],
   "4D": [4700000, 56, "evening", "Tunet mot vest", "Vestvendt balkong og fjerde etasje trekker prisen opp sammenlignet med de lavere boligene."],
   "6B": [4800000, 57, "day", "Åsene over nabotakene", "Sjette etasje gir friere sikt over takene. Balkongen får mest lys midt på dagen."]
 };
 
 function fjordtunetBolig(floor, slot) {
-  const baseId = floor + "ABCD"[slot];
-  const id = ({"7A":"5A","5A":"7A","1B":"2B","2B":"1B"})[baseId] || baseId;
+  const id = floor + "ABCD"[slot];
   const sample = specialUnits[id];
   const windowOnly = id === "1D" || id === "2C";
   const rooms = sample || windowOnly ? 2 : [3, 4, 2, 3][(floor + slot) % 4];
