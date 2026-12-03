@@ -37,7 +37,7 @@
     const direct = clamp(1 - Math.abs(time - sunPeak) / 5, 0, 1);
     const late = clamp((time - 14) / 6, 0, 1);
     const warm = Math.max(late, 0.38 * clamp((11 - time) / 3, 0, 1));
-    const seed = Array.from(String(apartment.id || "A")).reduce((v, c) => Math.imul(v, 31) + c.charCodeAt(0), 5);
+    const seed = Array.from(String(apartment.previousId || apartment.id || "A")).reduce((v, c) => Math.imul(v, 31) + c.charCodeAt(0), 5);
     const random = randomFrom(seed);
     const shift = (random() - 0.5) * 80;
 

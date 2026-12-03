@@ -121,11 +121,13 @@
   function allocationsFor(list) {
     // Fix which homes are taken independently of the buyer's order. Include the
     // storyboard homes when selected, and adapt to a different set of favourites.
-    const baseIds = prosjekt.id === 'fjordtunet' ? ['5A', '3C', '2B'] : [];
+    const baseIds = prosjekt.id === 'fjordtunet' ? ['701', '303', '102'] : [];
     const chosenIds = list.map(apt => apt.id);
+    // Keep the simulated allocation examples stable for saved receipts from the first prototype.
+    const byOriginalId = list.slice().sort((a, b) => a.previousId.localeCompare(b.previousId));
     const fixedOrder = [...new Set([
       ...baseIds.filter(id => chosenIds.includes(id)),
-      ...chosenIds.slice().sort(),
+      ...byOriginalId.map(apt => apt.id),
       ...baseIds
     ])];
     const [first, second] = fixedOrder;

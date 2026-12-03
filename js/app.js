@@ -14,8 +14,9 @@ let state = fresh();
 try {
   const saved = JSON.parse(sessionStorage.getItem(storeKey));
   if (saved && Array.isArray(saved.favorites)) {
-    state.favorites = [...new Set(saved.favorites.filter(id => lookup(id)))].slice(0, 3);
-    state.active = lookup(saved.active) ? saved.active : null;
+    const savedNumber = id => apartments.find(unit => unit.id === id || unit.previousId === id)?.id ?? null;
+    state.favorites = [...new Set(saved.favorites.map(savedNumber).filter(Boolean))].slice(0, 3);
+    state.active = savedNumber(saved.active);
     state.hour = Math.min(20, Math.max(8, Number(saved.hour) || 14));
     state.submitted = saved.submitted === true && state.favorites.length > 0;
     state.visited = labels.map((_, index) => index + 1).filter(step =>
@@ -25,6 +26,7 @@ try {
     state.step = state.submitted ? 6 : (Number(saved.step) || 1);
     if (!canOpen(state.step)) state.step = 2;
     state.visited = [...new Set([1, ...state.visited, state.step])];
+    if (state.active !== saved.active || saved.favorites.some((id, i) => id !== state.favorites[i])) save();
   }
 } catch { /* The demo also works when browser storage is unavailable. */ }
 function save() { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch {} }
@@ -52,7 +54,7 @@ function stepLabel(step) {
 function titles() {
   const single = state.favorites.length === 1;
   return {
-    2:["Utforsk bygget", "Velg en leilighet i kartet eller listen. Filtrer etter hva som passer deg."],
+    2:["Utforsk bygget", "Velg en leilighet i kartet eller listen. Bolig 203 er den tredje fra venstre i andre etasje."],
     3:["Sol og utsikt", "Utforsk boligen på ulike tider av dagen. Legg den til i favoritter hvis du vil ha den med i boligvalget."],
     4:["Sammenlign favoritter", "Se hva som skiller boligene, og finn ut hvilken du helst vil ha."],
     5:single ? ["Bekreft boligvalget", "Sjekk boligen du har valgt før du sender inn."]
