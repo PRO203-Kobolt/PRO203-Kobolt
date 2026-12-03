@@ -23,7 +23,7 @@ try {
     );
     state.filters = readFilters(saved.filters || {});
     state.step = state.submitted ? 6 : (Number(saved.step) || 1);
-    if (!canOpen(state.step)) state.step = 2;
+    if (!canOpen(state.step)) state.step = state.step === 4 ? afterCompare() : 2;
     state.visited = [...new Set([1, ...state.visited, state.step])];
   }
 } catch { /* The demo also works when browser storage is unavailable. */ }
@@ -100,6 +100,9 @@ function canOpen(step) {
 }
 function canNavigate(step) {
   return canOpen(step) && (state.visited.includes(step) || step === 4 || step === 5);
+}
+function afterCompare() {
+  return state.favorites.length ? 5 : 2;
 }
 function draw() {
   const view = document.querySelector("#sun-view");
@@ -213,7 +216,7 @@ document.addEventListener("click", event => {
       else if (state.favorites.length < 3) state.favorites.push(id);
       else { notify("Du har tre favoritter. Fjern én for å legge til en ny."); break; }
       if (state.step === 4 && !canOpen(4)) {
-        visit(state.favorites.length ? 5 : 2, true);
+        visit(afterCompare(), true);
       } else {
         const focusId = state.step === 4 ? state.favorites[Math.min(i, state.favorites.length - 1)] : id;
         refreshControl(`[data-action="favorite"][data-id="${focusId}"]`);
@@ -261,6 +264,7 @@ window.addEventListener("resize", () => { cancelAnimationFrame(resizeFrame); res
 window.addEventListener("popstate", event => {
   const target = event.state?.eierStep;
   if (Number.isInteger(target) && state.visited.includes(target) && canOpen(target)) visit(target,true);
+  else if (target === 4 && !state.submitted && !canOpen(4)) visit(afterCompare(), true);
 });
 if (prosjektId === prosjekt.id) {
   const frist = document.querySelector(".deadline b");
