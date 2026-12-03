@@ -34,7 +34,7 @@
     return `<article class="ef-compare-card">
       <div class="ef-preview"><canvas class="apt-preview" width="512" height="250" data-id="${unit}" role="img" aria-label="Illustrert utsikt fra bolig ${unit}"></canvas></div>
       <div class="ef-compare-info">
-        <div class="ef-unit-heading"><h2>Bolig ${unit}</h2><span>${icon('heart')}</span></div>
+                <div class="ef-unit-heading"><h2>Bolig ${unit}</h2><button class="map-save is-saved" type="button" data-action="favorite" data-id="${unit}" aria-pressed="true" aria-label="Fjern bolig ${unit} fra favoritter">${icon('heart')}</button></div>
         <p class="ef-dimensions">${escape(apt.rooms)} rom · ${escape(apt.area)} m²</p>
         <p class="ef-price">${escape(money(apt.price))}</p>
         <dl class="ef-facts">${facts(apt)}</dl>
