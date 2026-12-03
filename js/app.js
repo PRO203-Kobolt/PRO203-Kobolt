@@ -134,14 +134,17 @@ function render() {
     document.querySelector(".footer").append(control);
   }
 }
-function visit(step, push = true) {
+function visit(step, replace = false) {
   if (!canOpen(step)) return;
   clearTimeout(toastTimer);
   document.querySelector("#status").textContent = "";
   state.step = step;
   if (!state.visited.includes(step)) state.visited.push(step);
   save();
-  if (push) try { history.pushState({eierStep:step}, ""); } catch {}
+  try {
+    if (replace) history.replaceState({eierStep:step}, "");
+    else history.pushState({eierStep:step}, "");
+  } catch {}
   render();
   main.focus({preventScroll:true});
   window.scrollTo(0, 0);
@@ -209,7 +212,12 @@ document.addEventListener("click", event => {
       if (i >= 0) state.favorites.splice(i,1);
       else if (state.favorites.length < 3) state.favorites.push(id);
       else { notify("Du har tre favoritter. Fjern én for å legge til en ny."); break; }
-      refreshControl(`[data-action="favorite"][data-id="${id}"]`);
+      if (state.step === 4 && !canOpen(4)) {
+        visit(state.favorites.length ? 5 : 2, true);
+      } else {
+        const focusId = state.step === 4 ? state.favorites[Math.min(i, state.favorites.length - 1)] : id;
+        refreshControl(`[data-action="favorite"][data-id="${focusId}"]`);
+      }
       notify(`Bolig ${id} ${i >= 0 ? "er fjernet fra" : "er lagt til i"} favoritter.`); break;
     }
     case "set-hour": updateHour(b.dataset.hour); break;
@@ -252,7 +260,7 @@ let resizeFrame;
 window.addEventListener("resize", () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(draw); });
 window.addEventListener("popstate", event => {
   const target = event.state?.eierStep;
-  if (Number.isInteger(target) && state.visited.includes(target) && canOpen(target)) visit(target,false);
+  if (Number.isInteger(target) && state.visited.includes(target) && canOpen(target)) visit(target,true);
 });
 if (prosjektId === prosjekt.id) {
   const frist = document.querySelector(".deadline b");
