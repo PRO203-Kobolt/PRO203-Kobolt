@@ -4,6 +4,11 @@ Prototype av Boligvelgeren for EIER AS. Fjordtunet fra designsprinten, Parkhagen
 
 Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 
+## Prøv løsningen
+**Åpne [Boligvelgeren på GitHub Pages](https://mariusmarkussen98.github.io/PRO203-Kobolt/)** – for testpersoner og Eier, ingen installasjon.
+
+Siden publiseres automatisk fra `main`. Når en pull request merges, er endringen ute etter et par minutter.
+
 ## Kjør prosjektet
 Åpne [prosjektoversikten](index.html) i nettleseren og velg et prosjekt. For å teste invitasjonen fra SMS kan du gå rett til [Fjordtunet](boligvelger.html?prosjekt=fjordtunet). Begge innganger fungerer offline.
 `team.html` er kjøreplanen og testarket for testleder.
