@@ -1,0 +1,11 @@
+Turn the first image (a simple 3D blockout) into an ultra-realistic, award-winning architectural photograph. The second image shows the project's real materials and place: red-brown brick, vertical timber slat balcony fronts, plants on balconies, pine trees, smooth coastal rocks and a Norwegian fjord.
+
+KEEP EXACTLY from the first image: camera angle, crop, position and size of the building, and the grid of 7 floors with 4 apartments on each floor (28 identical-width balconies). Every slab edge, dividing wall and balcony front stays in the same pixel position. No tree, plant or object may cover any balcony.
+
+Make it beautiful and contemporary Scandinavian: slim pale concrete slab edges, warm oiled timber slats, floor-to-ceiling glass, elegant thin roof edge, small plants and a few discreet furniture pieces on some balconies. Ground floor meets a timber boardwalk along the shore.
+
+Place: the inner Oslo fjord. Calm water in the whole foreground with soft reflections of the building, smooth grey coastal rocks, a few slender Scots pines on both sides, forested low hills and tiny distant lights across the fjord.
+
+Light: clear blue hour just after sunset, deep blue sky with soft thin clouds and a faint warm band at the horizon. Almost all apartments are dark with blue sky reflections in the glass; only three or four windows have a soft warm light. Low warm lights along the boardwalk.
+
+Photographed on a medium-format camera, tack sharp, natural colours, rich detail. No text, no logos, no people, no cars.

@@ -1,0 +1,127 @@
+/* Innsiden av boligen. Hele boligen står på lys bakgrunn. I rommene brukes samme mørke glass som forsiden (fjordscene.css). */
+.bs {
+  --s: 0; --k: 1; --lys: rgb(205 215 210);
+  --tekst: #17303d; --dus: #40565f; --flate: rgb(250 252 250 / 66%); --kant: rgb(255 255 255 / 75%); --valgt: rgb(23 48 61 / 10%); --spor: rgb(23 48 61 / 20%); --sol: #c9822f;
+  position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: var(--tekst); background: var(--lys);
+}
+.bs.i-rom { --tekst: #fff; --dus: #c9d8e0; --flate: rgb(16 38 54 / 58%); --kant: rgb(255 255 255 / 16%); --valgt: rgb(255 255 255 / 14%); --spor: rgb(255 255 255 / 24%); --sol: var(--gull); }
+.bs-lys { background: rgb(205 215 210); }
+.bs-lys .mast .brand, .bs-lys .mast .brand-label, .bs-lys .deadline, .bs-lys .deadline b, .bs-lys .footer span:first-child, .bs-lys .footer a, .bs-lys #mid-reset { color: #17303d; }
+.bs-lys .brand-sep { background: rgb(23 48 61 / 30%); }
+.bs-lys .footer, .bs-lys .personvern { color: #40565f; }
+.fs-on .mast { transition: opacity .5s; }
+.bs-intro .mast { opacity: 0; transition-duration: .2s; }
+.bs .skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bs-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--lys); }
+.bs-boks { position: absolute; left: 50%; top: 50%; will-change: transform; }
+.bs-sted, .bs-sted img, .bs-filmer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bs-sted { opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
+.bs-sted.vis { opacity: 1; visibility: visible; transition: opacity .45s; }
+.bs.flyr .bs-sted, .bs:not(.klar) .bs-sted { transition: none; }
+.bs-filmer { pointer-events: none; }
+.bs-hvit { opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .3, 1); }
+.bs.intro .bs-hvit { opacity: 1; transition: none; }
+.bs [data-lag=s] { opacity: var(--s); }
+.bs [data-lag=k] { opacity: var(--k); }
+.bs.i-bad .bs-sted [data-lag=n] { opacity: 1; }
+.bs-filmer video { opacity: 0; pointer-events: none; }
+.bs-filmer video.vis { opacity: 1; transition: opacity .28s; }
+.bs-filmer video.vis.bort { opacity: 0; transition: opacity .4s; }
+.bs.intro .bs-filmer video { opacity: .004; } /* Tegnes usynlig fra start, så skjøten går uten rykk. */
+.bs.intro .bs-filmer video.vis { opacity: 1; transition: none; }
+.bs.intro .bs-filmer video.vis.bort { opacity: 0; transition: opacity .2s; }
+.bs-loft { position: absolute; opacity: 0; will-change: transform, opacity; }
+.bs-loft img { display: block; width: 100%; height: 100%; }
+/* Lyslisten langs etasjen. Den går over i lyslisten i filmen. */
+.bs-loft i { position: absolute; inset: 5.9% 6% auto; height: .7%; background: #fff0d2; box-shadow: 0 0 2.4vh .4vh rgb(255 214 150 / 60%); }
+.bs-linje { position: absolute; inset: 0 0 auto; height: 1px; background: #fff; box-shadow: 0 0 14px 2px rgb(255 226 178 / 55%); opacity: 0; will-change: transform, opacity; }
+.bs-linje p { position: absolute; left: clamp(16px, 5vw, 88px); bottom: 12px; font-size: 1rem; line-height: 1.1; text-shadow: 0 1px 10px rgb(8 20 30 / 70%); color: #fff; }
+.bs-linje b { display: block; font-size: clamp(2.6rem, 4.4vw, 4rem); line-height: 1; font-weight: 420; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bs-etasje { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 1.25rem; font-weight: 520; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.bs.landet .bs-etasje { opacity: 1; transition: opacity .4s .15s; }
+.gjennom .bs-loft, .gjennom .bs-linje, .gjennom .bs-bak { visibility: hidden; }
+.fs.bs-bak { position: absolute; inset: 0; pointer-events: none; }
+.bs-bak .fs-card, .bs-bak .fs-bar, .bs-bak .fs-intro { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.bs-skygge { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; background: linear-gradient(rgb(8 20 30 / 50%), transparent 17%, transparent 74%, rgb(8 20 30 / 55%)); }
+.bs.i-rom .bs-skygge { opacity: 1; }
+
+.bs-punkter, .bs-kort, .bs-bunn, .bs-ut { transition: opacity .45s, visibility .45s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.bs:not(.klar) .bs-punkter, .bs.i-rom .bs-punkter { opacity: 0; visibility: hidden; transition-duration: .18s; }
+.bs.intro .bs-kort, .bs.intro .bs-bunn, .bs.intro .bs-ut { opacity: 0; visibility: hidden; }
+.bs.landet .bs-kort, .bs.landet .bs-bunn, .bs.landet .bs-ut, .bs.landet .bs-punkter { opacity: .001; visibility: visible; pointer-events: none; transition: none; } /* Tegnes ferdig mens alt står stille. */
+.bs.intro .bs-kort { transform: translateX(24px); }
+.bs.intro .bs-bunn { transform: translateY(20px); }
+
+.bs-punkt { position: absolute; display: flex; align-items: center; gap: 4px; min-height: 44px; margin: -22px 0 0 -14px; padding: 0; border: 0; background: none; color: var(--tekst); font-size: .84rem; font-weight: 600; white-space: nowrap; }
+.bs-punkt i { width: 12px; height: 12px; margin: 8px; border-radius: 50%; background: var(--gull); box-shadow: 0 0 0 5px rgb(255 255 255 / 55%), 0 2px 10px rgb(20 30 35 / 45%); transition: box-shadow .25s, background .25s; }
+.bs-punkt span { padding: 5px 10px; border-radius: 6px; background: rgb(255 255 255 / 88%); transition: background .25s, color .25s; }
+.bs-punkt:hover i, .bs-punkt:focus-visible i { box-shadow: 0 0 0 9px rgb(255 255 255 / 70%), 0 2px 10px rgb(20 30 35 / 45%); }
+.bs-punkt:hover span, .bs-punkt:focus-visible span { background: var(--gull); color: #1c2a33; }
+
+.bs-ut { position: absolute; left: clamp(16px, 2.5vw, 44px); top: 78px; min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; color: var(--tekst); font-size: .9rem; font-weight: 600; }
+.bs-ut .ico { width: 18px; height: 18px; transition: transform .25s; }
+.bs-ut:hover .ico { transform: translateX(-4px); }
+
+.bs-kort, .bs-bunn { border: 1px solid var(--kant); border-radius: 10px; background: var(--flate); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.bs.flyr .bs-kort, .bs.flyr .bs-bunn, .bs.flyr .bs-ut { transition: background .35s, border-color .35s, color .35s; }
+.bs-kort { position: absolute; right: clamp(16px, 2.5vw, 44px); bottom: 122px; width: 304px; padding: 22px 22px 8px; }
+.bs-kort h1 { color: var(--tekst); font-size: 3rem; line-height: 1; letter-spacing: -.04em; font-weight: 420; }
+.bs-fakta { margin-top: 12px; }
+.bs-mer { margin-top: 4px; font-size: .9rem; line-height: 1.5; color: var(--dus); }
+.bs-pris { margin-top: 14px; font-size: 1.2rem; font-weight: 620; font-variant-numeric: tabular-nums; }
+.bs-eksempel { margin-top: 8px; font-size: .82rem; line-height: 1.45; color: var(--dus); }
+.bs-gjor { display: flex; gap: 8px; margin: 16px 0 10px; }
+.bs-naer { border-top: 1px solid var(--valgt); font-size: .88rem; }
+.bs-naer summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; }
+.bs-naer summary::-webkit-details-marker { display: none; }
+.bs-naer summary::after { content: ""; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .2s; }
+.bs-naer[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.bs-naer ul { margin: 0 0 12px; padding: 0; list-style: none; color: var(--dus); }
+.bs-naer li { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; }
+.bs-naer li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .bs.i-rom .bs-mer, .bs.i-rom .bs-fakta, .bs.i-rom .bs-naer { display: none; }
+  .bs.i-rom .bs-kort { width: 250px; padding: 18px 18px 8px; }
+  .bs.i-rom .bs-kort h1 { font-size: 2.3rem; }
+  .bs.i-rom .bs-pris { margin-top: 8px; font-size: 1.05rem; }
+}
+
+.bs-bunn { position: absolute; left: clamp(16px, 2.5vw, 44px); right: clamp(16px, 2.5vw, 44px); bottom: 22px; min-height: 78px; padding: 8px 34px 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+.bs-faner { position: relative; display: flex; gap: 2px; }
+.bs-faner button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--dus); font-size: .9rem; white-space: nowrap; transition: color .2s, background .2s; }
+.bs-faner button:hover { color: var(--tekst); }
+.bs-faner button[aria-pressed=true] { background: var(--valgt); color: var(--tekst); font-weight: 600; }
+.bs-sol { position: relative; flex: 0 1 460px; padding: 2px 30px 24px; transition: opacity .3s; }
+.bs.i-bad .bs-sol { opacity: .35; pointer-events: none; }
+.bs-sol input { display: block; width: 100%; height: 26px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.bs-sol input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--spor) var(--fra), var(--sol) var(--fra) var(--til), var(--spor) var(--til)); }
+.bs-sol input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--spor) var(--fra), var(--sol) var(--fra) var(--til), var(--spor) var(--til)); }
+.bs-sol input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 calc(var(--s) * 18px) calc(var(--s) * 5px) var(--gull), 0 1px 5px rgb(0 0 0 / 40%); }
+.bs-sol input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; }
+.bs-tider { position: absolute; left: 39px; right: 39px; bottom: 0; height: 30px; }
+.bs-tider button { position: absolute; transform: translateX(-50%); min-height: 30px; padding: 0 4px; border: 0; background: none; color: var(--dus); font-size: .78rem; white-space: nowrap; }
+.bs-tider button:hover, .bs-tider button[aria-pressed=true] { color: var(--tekst); }
+.bs .fs-heart:not(.on) { color: var(--tekst); border-color: var(--spor); }
+.bs:not(.i-rom) .fs-heart.on { color: #b4661a; border-color: #b4661a; }
+.bs :focus-visible { outline-color: var(--sol); }
+
+@media (max-width: 1150px) and (min-width: 900px) { .bs-faner button { padding: 0 9px; font-size: .84rem; } .bs-bunn { gap: 16px; } }
+@media (max-height: 720px) and (min-width: 900px) { .bs-mer { display: none; } .bs-kort h1 { font-size: 2.4rem; } .bs-kort { padding-top: 16px; } }
+@media (max-width: 899px) {
+  .bs { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; }
+  .bs-scene { position: relative; inset: auto; height: 58svh; min-height: 360px; touch-action: pan-y; }
+  .bs.intro .bs-scene { height: 100svh; }
+  .bs.intro .bs-bak { background: #0e1f2b; }
+  .bs.intro .bs-filmer video { -webkit-mask: linear-gradient(transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(transparent, #000 4%, #000 96%, transparent); }
+  .bs-ut { top: 62px; left: 16px; }
+  .bs-bunn { position: static; padding: 10px 0 12px; border-width: 1px 0; border-radius: 0; background: var(--flate); flex-direction: column; align-items: stretch; gap: 8px; }
+  .bs-faner { overflow-x: auto; padding: 0 12px; scrollbar-width: none; }
+  .bs-sol { flex: none; margin: 0 14px; padding: 2px 22px 24px; }
+  .bs-tider { left: 31px; right: 31px; }
+  .bs-kort { order: 3; position: static; width: auto; padding: 22px 16px 6px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bs.i-rom { background: #0e1f2b; }
+  .bs-etasje { bottom: auto; top: calc(58svh - 44px); }
+  .bs-punkt { font-size: .74rem; gap: 0; }
+  .bs-punkt span { padding: 3px 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .bs, .bs * { transition: none !important; } }

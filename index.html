@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c83920">
-  <title>Se våre prosjekter · EIER Boligvelgeren</title>
+  <meta name="theme-color" content="#24465f">
+  <title>EIER Boligvelgeren · Velg ditt nye hjem</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/prosjekter.css">
   <script src="js/prosjekter.js" defer></script>
@@ -14,34 +14,57 @@
   <a class="skip" href="#prosjekter">Gå til prosjektene</a>
   <header class="mast">
     <div class="mast-inner">
-      <div class="brand">
-        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <b>EIER</b><span class="brand-sep"></span><span class="brand-label">Boligvelgeren</span>
-      </div>
+      <nav class="meny" aria-label="Hovedmeny">
+        <a href="#prosjekter">Prosjekter</a>
+        <a href="#slik">Slik fungerer det</a>
+      </nav>
+      <a class="brand" href="index.html" aria-label="EIER Boligvelgeren, til forsiden">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><b>EIER</b>
+      </a>
+      <nav class="meny" aria-label="For testere"><a href="team.html">For testleder</a></nav>
     </div>
   </header>
-  <div class="wrap">
-    <main id="prosjekter" tabindex="-1">
-      <h1>Se våre prosjekter</h1>
-      <p class="katalog-intro">Velg et av eksempelprosjektene for å utforske boligene og finne dine favoritter.</p>
+  <main>
+    <section class="topp" aria-labelledby="tittel">
+      <picture>
+        <source media="(max-width: 760px)" srcset="assets/forside/topp-mobil.webp">
+        <img src="assets/forside/topp.webp" alt="">
+      </picture>
+      <h1 id="tittel">Velg ditt nye hjem rett på bygget</h1>
+      <p>Se alle leilighetene i tre nye boligprosjekter, og finn den som passer deg.</p>
+      <div class="valg"><a class="knapp" href="#prosjekter">Se prosjektene</a><a class="knapp lett" href="#slik">Slik fungerer det</a></div>
+    </section>
+    <section class="del" id="prosjekter" tabindex="-1" aria-labelledby="prosjekter-tittel">
+      <h2 id="prosjekter-tittel">Hvor vil du bo?</h2>
+      <p>Velg et prosjekt. Deretter trykker du på en leilighet i bygget og ser pris, rom og utsikt.</p>
       <ul class="prosjektliste" id="prosjektliste"></ul>
       <noscript>Slå på JavaScript for å se prosjektene og bruke boligvelgeren.</noscript>
-    </main>
-    <footer class="footer">
-      <span>Team Kobolt · PRO203</span>
-      <a href="team.html">For testleder</a>
-    </footer>
-  </div>
+    </section>
+    <section class="del slik" id="slik" tabindex="-1" aria-labelledby="slik-tittel">
+      <h2 id="slik-tittel">Slik fungerer det</h2>
+      <ol>
+        <li><h3>Velg prosjekt</h3><p>Start med bygget du vil bo i.</p></li>
+        <li><h3>Finn boligen</h3><p>Trykk på leilighetene i bygget, og lagre opptil tre favoritter.</p></li>
+        <li><h3>Sammenlign og ranger</h3><p>Se favorittene ved siden av hverandre, og sett den beste øverst.</p></li>
+        <li><h3>Få kvittering</h3><p>Send inn valget ditt, og se hva som skjer videre.</p></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>Team Kobolt · PRO203</span><span>Prototype med eksempeldata</span>
+    <a href="team.html">For testleder</a>
+  </footer>
   <template id="prosjektkort">
-    <li>
-      <a class="prosjektkort">
-        <div class="prosjektbilde"><img alt=""><span class="prosjektsted"></span></div>
-        <div class="prosjekttekst">
-          <h2></h2>
-          <p></p>
-          <span class="prosjektlenke">Åpne boligvelgeren</span>
+    <li class="prosjekt">
+      <div class="prosjektbilde"><img class="prosjektdag"><img class="prosjektlys" alt=""></div>
+      <div class="prosjekttekst">
+        <div class="prosjektnavn"><h3></h3><span class="prosjektsted"></span></div>
+        <p></p>
+        <div class="prosjektbunn">
+          <div class="fakta"><span class="antall"></span><b class="pris"></b><span class="frist"></span></div>
+          <a class="prosjektlenke">Velg bolig</a>
         </div>
-      </a>
+      </div>
     </li>
   </template>
 </body>

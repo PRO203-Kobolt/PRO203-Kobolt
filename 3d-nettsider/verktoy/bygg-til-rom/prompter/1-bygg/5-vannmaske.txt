@@ -1,0 +1,1 @@
+Create a precise black and white mask of this photograph, perfectly pixel-aligned. Pure white = water surface (both the calm water in the foreground and the fjord behind the building). Pure black = everything else: rocks, boardwalk, land, trees, building, hills, sky. Flat colours, no gray, no texture, no reflections.

@@ -2,3 +2,9 @@
 Thumbs.db
 .vscode/
 node_modules/
+
+# API-nøkler for 3D-verktøyet
+.env
+.env.*
+!.env.example
+node_modules/

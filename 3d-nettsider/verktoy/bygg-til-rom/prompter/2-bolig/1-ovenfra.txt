@@ -1,0 +1,9 @@
+Turn the first image (a simple 3D blockout of a two-room apartment seen from above with the roof removed) into an ultra-realistic, exquisitely detailed architectural miniature render, like a luxury real-estate cutaway. The second image shows the building this apartment belongs to: match its honey-coloured vertical timber slat balcony front, dark bronze window frames, red-brown brick and lush balcony plants.
+
+KEEP EXACTLY: camera angle, position, size, outline, all walls, doors, windows and the placement of every piece of furniture. Cut wall tops are clean and dark.
+
+Interior: warm Scandinavian luxury. Wide oak plank floor, off-white plaster walls, cream bouclé corner sofa, soft wool rug, low oak coffee table, TV wall, round oak dining table area with chairs, oak kitchen with dark stone worktop, island and glowing under-cabinet light, bedroom with upholstered bed, linen bedding and bedside lamps, stone-tiled bathroom with walk-in glass shower, backlit mirror and toilet. Curtains, books, art, ceramics. Balcony with timber decking, outdoor sofa, small table with chairs and generous plants.
+
+Light: evening. Every lamp is on and the whole apartment glows warm golden, with crisp soft shadows. The apartment floats on a perfectly plain, uniform very dark navy background, colour #0b1c28, with no ground, no shadow below and no gradient.
+
+Tack sharp, physically correct materials. No text, no people.

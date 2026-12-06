@@ -14,12 +14,20 @@ if (PROSJEKTER.some(prosjekt => prosjekt.id === direktevalg)) {
 
 for (const prosjekt of PROSJEKTER) {
   const kort = kortmal.content.cloneNode(true);
+  const tekst = (velger, innhold) => { kort.querySelector(velger).textContent = innhold; };
+  const lavestePris = Math.min(...lagBoliger(prosjekt).map(bolig => bolig.price));
+  const dag = kort.querySelector(".prosjektdag");
+  dag.src = `assets/forside/${prosjekt.id}.webp`;
+  dag.alt = prosjekt.bildeAlt;
+  kort.querySelector(".prosjektlys").src = `assets/forside/${prosjekt.id}-lys.webp`;
+  tekst("h3", prosjekt.navn);
+  tekst(".prosjektsted", prosjekt.sted);
+  tekst("p", prosjekt.beskrivelse);
+  tekst(".antall", prosjekt.antallBoliger + " boliger");
+  tekst(".pris", "Fra " + new Intl.NumberFormat("nb-NO").format(lavestePris) + " kr");
+  tekst(".frist", "Velg innen " + prosjekt.frist);
   const lenke = kort.querySelector("a");
   lenke.href = boligvelgerLenke(prosjekt.id);
-  lenke.setAttribute("aria-label", "Åpne boligvelgeren for " + prosjekt.navn + " i " + prosjekt.sted);
-  kort.querySelector("img").src = prosjekt.bilde;
-  kort.querySelector(".prosjektsted").textContent = prosjekt.sted;
-  kort.querySelector("h2").textContent = prosjekt.navn;
-  kort.querySelector("p").textContent = prosjekt.beskrivelse;
+  lenke.setAttribute("aria-label", "Velg bolig i " + prosjekt.navn);
   prosjektliste.append(kort);
 }
