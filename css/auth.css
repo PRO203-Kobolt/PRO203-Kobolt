@@ -1,0 +1,13 @@
+.mast-inner .deadline { margin-left: auto; }
+.innlogging { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--muted); }
+.innlogging .btn { min-height: 36px; padding: 6px 14px; font-size: .85rem; white-space: nowrap; }
+.innlogget-som { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.login-skjema { display: grid; gap: 12px; margin-top: 12px; }
+.login-skjema label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+.login-skjema input { min-height: 42px; padding: 8px 10px; border: 1px solid #abb8b8; border-radius: 2px; background: var(--white); }
+.login-melding:empty, .login-feil:empty { display: none; }
+.login-feil { color: #a3261f; font-size: .88rem; }
+@media (max-width: 700px) {
+  .innlogget-som { display: none; }
+  .innlogging .btn { padding: 6px 10px; }
+}
