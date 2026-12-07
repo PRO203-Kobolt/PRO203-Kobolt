@@ -21,6 +21,7 @@ team.html       Kjøreplan og testark for testleder
 css/            Utseende (én fil per del av appen)
 js/             Logikk (én fil per del av appen)
 assets/         Prosjektbilde og skrifttype
+supabase/       Databaseoppsett (tabeller, RLS og eksempeldata)
 ```
 
 ## Filer og backlog-elementer
@@ -41,6 +42,23 @@ assets/         Prosjektbilde og skrifttype
 Ny JS-fil til boligvelgeren? Legg den i `js/` og last den i `boligvelger.html` **før** `js/app.js`.
 
 Prøv å holde deg i filene til ditt backlog-element. Da unngår vi merge-konflikter.
+
+## Database (Supabase)
+Prosjektet ligger i Supabase i EU-region. Oppsettet ligger i `supabase/`:
+- `schema.sql` lager tabellene og row level security
+- `seed.sql` legger inn eksempeldata fra prototypen
+
+| Tabell | Innhold | Viktige kolonner |
+|---|---|---|
+| `prosjekter` | Boligprosjektene | `id` (brukes i URL-en), `navn`, `etasjer`, `frist` |
+| `boliger` | Leilighetene, én rad per bolig | `prosjekt_id`, `kode` (f.eks. 5A), `etasje`, `plass`, `rom`, `areal`, `pris`, `markedspris`, `sol`, `balkong`, `status` |
+| `valg` | Kjøperens favoritter og rangering | `bruker_id`, `bolig_id`, `rangering` (1–3), `innsendt` (tom til valget er sendt inn) |
+
+En bolig hører til ett prosjekt. Et valg hører til én innlogget bruker og én bolig.
+Alle kan lese prosjekter og boliger. Kjøpere kan bare lese og endre sine egne valg.
+
+Markedsprisen i eksempeldataene er pris + 12 %, ikke ekte tall.
+Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 
 ## Arbeidsregler
 1. **Aldri push direkte til `main`.**
