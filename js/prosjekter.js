@@ -6,13 +6,13 @@ const PROSJEKTER = [
     id: "fjordtunet", navn: "Fjordtunet", sted: "Oslo", bygg: "Bygg A", etasjer: 7,
     bilde: "assets/fjordtunet.webp", bildeAlt: "Leiligheter med balkonger mot fjorden i kveldssol",
     beskrivelse: "Leiligheter ved fjorden med balkonger og et skjermet gårdsrom.",
-    frist: "27. nov. kl. 12.00", koPlass: 12
+    frist: "14. des. kl. 12.00", koPlass: 12
   },
   {
     id: "parkhagen", navn: "Parkhagen", sted: "Lillestrøm", bygg: "Hagehuset", etasjer: 4,
     bilde: "assets/parkhagen.webp", bildeAlt: "Leiligheter i tre rundt en park med store trær",
     beskrivelse: "Fire etasjer med trehusbebyggelse rundt en felles hage.",
-    frist: "4. des. kl. 14.00", koPlass: 6,
+    frist: "13. des. kl. 14.00", koPlass: 6,
     oppgang: "P", etasjetillegg: 65000,
     // Rom, areal i m², pris i første etasje, solforhold og utsikt for hver plass på kartet.
     plan: [
