@@ -60,6 +60,13 @@ Alle kan lese prosjekter og boliger. Kjøpere kan bare lese og endre sine egne v
 Markedsprisen i eksempeldataene er pris + 12 %, ikke ekte tall.
 Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 
+## Sikkerhet
+- **Row level security (RLS)** er slått på for alle tabeller. Alle kan lese prosjekter og boliger, men bare den innloggede brukeren kan lese, lagre, endre og slette sine egne valg.
+- **Minste privilegium:** brukerne har bare de databaserettighetene appen trenger (se `supabase/schema.sql`).
+- **Nøkler:** frontend bruker bare den offentlige publishable-nøkkelen, som er laget for å ligge i nettleseren. Service role-nøkkelen og databasepassordet ligger aldri i repoet. Frontend trenger ingen hemmeligheter, men `.env` står i `.gitignore` som sikring.
+- **GitHub:** Secret Protection og Push protection er slått på, så GitHub stopper en push som inneholder en hemmelig nøkkel.
+- **Testet:** test1 lagret et valg, test2 fikk en tom liste, og en bruker som ikke var logget inn fikk `401 Unauthorized` ved forsøk på å endre en bolig.
+
 ## Arbeidsregler
 1. **Aldri push direkte til `main`.**
 2. Start hver oppgave med å hente siste versjon og lage en egen gren:
