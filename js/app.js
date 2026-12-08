@@ -230,6 +230,7 @@ document.addEventListener("click", event => {
     case "rank": visit(5); break;
     case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1)); break;
     case "submit":
+      if (!bruker) { visInnlogging("Du må logge inn for å sende inn boligvalget."); break; }
       if (state.step === 5 && state.favorites.length) {
         state.submitted = true;
         visit(6);
