@@ -1,0 +1,12 @@
+{
+  "navn": "PARKHAGENBILDER",
+  "js": "../js/parkhagenbilder.js",
+  "bilde": "../assets/parkhagen-ny.webp",
+  "farge": "bygg2/pa-3.png",
+  "lys": "bygg2/lp-1.png",
+  "dybde": "bygg2/dp-1.png",
+  "vann": null,
+  "bakke": null,
+  "omriss": [[1044,495],[1120,409],[2222,480],[2222,1058],[1980,1073],[1730,1078],[1440,1088],[1132,1095],[1048,1053]],
+  "lysfelt": [0.36, 0.2, 0.84, 0.82]
+}

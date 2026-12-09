@@ -2,5 +2,8 @@
 Thumbs.db
 .vscode/
 node_modules/
+
+# Hemmelige nøkler (Supabase, Lumenon) skal aldri til GitHub
 .env
 .env.*
+!.env.example
