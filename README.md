@@ -7,7 +7,7 @@ Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 > **Nytt design (Sprint 2):** Grenen `feature/3d-boligvelger` har den nye 3D-versjonen, med turen inn i leilighetene i Fjordtunet. Les [START-HER.md](START-HER.md) først. Verktøyet for 3D-overgangene ligger i `3d-nettsider/`.
 
 ## Prøv løsningen
-**Åpne [Boligvelgeren på GitHub Pages](https://mariusmarkussen98.github.io/PRO203-Kobolt/)** – for testpersoner og Eier, ingen installasjon.
+**Åpne [Boligvelgeren på GitHub Pages](https://pro203-kobolt.github.io/PRO203-Kobolt/)** – for testpersoner og Eier, ingen installasjon.
 
 Siden publiseres automatisk fra `main`. Når en pull request merges, er endringen ute etter et par minutter.
 
