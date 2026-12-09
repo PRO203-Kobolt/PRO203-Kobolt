@@ -1,0 +1,11 @@
+Turn the first image (a simple 3D blockout) into an ultra-realistic, award-winning architectural photograph. The second image shows this project's real architecture and materials. The third image shows the mood, light and photographic quality to match.
+
+KEEP EXACTLY from the first image: camera angle, crop, position and size of the building, and the grid of exactly 4 floors with exactly 4 apartments on each floor, 16 identical-width bays. Every floor slab edge and every dividing wall stays in the same pixel position. No tree, plant or object may cover any apartment or stand in front of the facade.
+
+Building: contemporary Scandinavian timber apartment house like the second image: warm honey-coloured larch cladding with fine vertical boards, deep recessed balconies framed by solid timber walls, clear glass balustrades with a thin dark rail, oak ceilings, floor-to-ceiling windows in dark frames, lush potted plants, olive trees and elegant garden furniture on the balconies. Ground floor homes have small terraces that open directly to the garden. Thin roof edge with a hint of a planted roof. The end wall on the left has the same timber and windows.
+
+Place: a generous shared garden in Lillestrøm, Norway. Silver birches with white trunks on both sides, old apple trees, wild flower beds, white hydrangeas, ornamental grasses, a soft lawn and a curving gravel path in the foreground lit by small low lamps, a wooden bench. Other low timber houses half hidden behind trees in the distance. No water, no sea, no mountains.
+
+Light: rich, saturated blue hour just after sunset, deep blue sky with thin clouds and a glowing warm peach band at the horizon to the right. The last warm light grazes the timber. Nearly all apartments are unlit with blue sky reflections in the glass; only two or three have soft warm light inside.
+
+Tack sharp, natural colours. No text, no people, no cars.

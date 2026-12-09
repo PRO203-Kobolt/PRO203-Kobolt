@@ -1,0 +1,11 @@
+Turn the first image (a simple 3D blockout) into an ultra-realistic, award-winning architectural photograph. The second image shows this project's real architecture and materials. The third image shows the mood, light and photographic quality to match.
+
+KEEP EXACTLY from the first image: camera angle, crop, position and size of the building, and the grid of exactly 5 floors with exactly 4 apartments on each floor: 20 identical bays, each with one wide window group and its own separate black steel balcony. Every balcony and window group stays in the same pixel position. No tree, plant or object may cover any apartment or stand in front of the facade.
+
+Building: elegant contemporary red brick block like the second image: handmade red-orange bricks with rich variation and deep joints, vertical brick piers with fine brick relief between the apartments, tall floor-to-ceiling windows with slim black steel frames, slender black steel balconies with thin vertical bars, climbing plants, small trees, white hydrangeas and elegant chairs on the balconies. A thin black roof edge. The end wall on the left has the same brick and tall windows.
+
+Place: the river promenade in Drammen, Norway. In the foreground the calm, dark river with soft reflections of the building, a granite quay edge, a cobbled promenade with low lamps, small street trees and ornamental grasses. Old red brick factory buildings and a tall slim brick chimney in the background on the sides, and the steep forested hillside of Drammen with tiny house lights behind.
+
+Light: rich, saturated blue hour just after sunset, deep blue sky with thin clouds and a glowing warm band at the horizon to the right. The last warm light grazes the brick. Nearly all apartments are unlit with blue sky reflections in the glass; only three have soft warm light inside.
+
+Tack sharp, natural colours. No text, no signs, no people, no cars.

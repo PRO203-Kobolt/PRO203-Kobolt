@@ -7,7 +7,7 @@ const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
 const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Kveldssol"})[value];
-const labels = ["Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
+const labels = [prosjekt.samletForside ? "Velg bolig" : "Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
 const storeKey = `kobolt-${prosjekt.id}-test-v1`;
 let state = fresh();
@@ -25,6 +25,7 @@ try {
     state.filters = readFilters(saved.filters || {});
     state.step = state.submitted ? 6 : (Number(saved.step) || 1);
     if (!canOpen(state.step)) state.step = state.step === 4 ? afterCompare() : 2;
+    if (prosjekt.samletForside && state.step === 2) state.step = 1;
     state.visited = [...new Set([1, ...state.visited, state.step])];
     if (state.active !== saved.active || saved.favorites.some((id, i) => id !== state.favorites[i])) save();
   }
@@ -113,7 +114,7 @@ function draw() {
 }
 function render() {
   document.title = `${stepLabel(state.step)} · ${prosjekt.navn} · EIER`;
-  const steps = labels.map((_, index) => index + 1).filter(step => step !== 4 || state.favorites.length !== 1);
+  const steps = labels.map((_, index) => index + 1).filter(step => (step !== 4 || state.favorites.length !== 1) && !(step === 2 && prosjekt.samletForside));
   document.querySelector("#steps").innerHTML = steps.map((step, index) => {
     const number = index + 1;
     const label = stepLabel(step);
@@ -123,14 +124,20 @@ function render() {
     const inner = `<span class="step-num" aria-hidden="true">${done ? icon("check") : number}</span><span class="step-title">${label}</span>`;
     return `<li ${current ? 'aria-current="step"' : ""} class="${done ? 'done' : ''}">${enabled ? `<button class="step-node" data-action="step" data-step="${step}" aria-label="Steg ${number}, ${label}">${inner}</button>` : `<span class="step-node">${inner}</span>`}</li>`;
   }).join("");
-  if (state.step === 1) main.innerHTML = invite();
+  const samlet = prosjekt.samletForside && state.step === 1;
+  const inne = state.step === 3 && boligscene.passer(lookup(state.active));
+  if (!samlet) fjordscene.skjul();
+  if (!inne) boligscene.skjul();
+  if (samlet) fjordscene.vis(main);
+  else if (inne) boligscene.vis(main, lookup(state.active));
+  else if (state.step === 1) main.innerHTML = invite();
   else {
     const [title, intro] = titles();
     const screens = {2:renderMap, 3:renderDetail, 4:renderCompare, 5:renderReview, 6:renderReceipt};
     main.innerHTML = `<div class="page-heading"><p class="eyebrow">${prosjekt.navn} · ${prosjekt.bygg}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
   }
   if (state.step === 2) renderBuildingMap(document.querySelector("#building-map"), apartments, matches().map(a => a.id), openUnit);
-  if (state.step === 3 || state.step === 4) requestAnimationFrame(draw);
+  if ((state.step === 3 && !inne) || state.step === 4) requestAnimationFrame(draw);
   const reset = document.querySelector("#mid-reset");
   if (reset) reset.remove();
   if (state.step > 1 && !state.submitted) {
@@ -140,6 +147,7 @@ function render() {
   }
 }
 function visit(step, replace = false) {
+  if (prosjekt.samletForside && step === 2) step = 1;
   if (!canOpen(step)) return;
   clearTimeout(toastTimer);
   document.querySelector("#status").textContent = "";
@@ -157,6 +165,7 @@ function visit(step, replace = false) {
 function openUnit(id) {
   if (!lookup(id) || state.submitted) return;
   state.active = id;
+  boligscene.loft(lookup(id));
   visit(3);
 }
 function updateHour(hour) {

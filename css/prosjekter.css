@@ -1,55 +1,76 @@
-.katalog {
-  --rod: #c83920;
-  color: #241f1c;
-  background: #fbfaf8;
-}
+/* Forsiden: rolig topp med sentrert tekst, så de tre prosjektene i hver sin luke. */
+.katalog { --gull: #f4c27a; --side: clamp(20px, 5vw, 80px); background: var(--paper); }
+.katalog main { display: block; }
 
-.katalog .mast { background: var(--rod); border: 0; }
-.katalog .brand, .katalog .brand-label { color: white; }
-.katalog .brand-sep { background: #ffffff80; }
-.katalog .mast-inner, .katalog .wrap { max-width: 76rem; }
-.katalog main { flex: 1; padding-block: clamp(2.5rem, 6vw, 5rem); }
-.katalog h1 {
-  margin: 0;
-  font: 650 clamp(2.35rem, 5vw, 4.5rem)/1.05 var(--body);
-  letter-spacing: -.055em;
-}
-.katalog-intro { max-width: 40rem; margin: 1rem 0 0; font-size: 1.125rem; color: #58514d; }
+/* ---------- topp ---------- */
+.katalog .mast { position: absolute; z-index: 2; inset: 0 0 auto; border: 0; }
+.katalog .mast-inner { display: grid; grid-template-columns: 1fr auto 1fr; width: auto; max-width: none; min-height: 88px; margin: 0; padding-inline: var(--side); }
+.katalog .brand { color: #fff; }
+.meny { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+.meny:last-child { justify-content: flex-end; }
+.meny a { padding: 12px 0; color: #fff; font-size: .95rem; font-weight: 520; text-decoration: none; }
+.meny a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.katalog .mast :focus-visible, .topp :focus-visible { outline-color: var(--gull); }
 
-.prosjektliste {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-  margin: clamp(2rem, 4vw, 3.25rem) 0 0;
-  padding: 0;
-  list-style: none;
+.topp { position: relative; display: flex; flex-direction: column; align-items: center; min-height: max(620px, 100svh); padding: clamp(112px, 17.5svh, 210px) var(--side) 0; overflow: hidden; background: #7f93ac; text-align: center; }
+.topp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.topp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(13 38 64 / 62%), rgb(13 38 64 / 40%) 34%, transparent 62%); }
+.topp > :not(picture) { position: relative; z-index: 1; }
+.topp h1 { color: #fff; font-size: clamp(2.35rem, 4.5vw, 4.9rem); font-weight: 400; letter-spacing: -.042em; word-spacing: .05em; line-height: 1.05; text-wrap: balance; }
+.topp p { margin-top: clamp(12px, 2svh, 22px); max-width: 44ch; color: #fff; font-size: clamp(1.05rem, 1.25vw, 1.3rem); line-height: 1.5; text-wrap: balance; }
+.valg { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(20px, 3.2svh, 34px); }
+.knapp { display: grid; place-items: center; min-height: 50px; padding: 0 26px; border: 1px solid var(--gull); border-radius: 6px; background: var(--gull); color: #1c2a33; font-size: 1rem; font-weight: 620; text-decoration: none; transition: background .2s, border-color .2s, color .2s; }
+.knapp:hover { border-color: #ffd699; background: #ffd699; }
+.knapp.lett { border-color: rgb(255 255 255 / 65%); background: none; color: #fff; }
+.knapp.lett:hover { background: rgb(255 255 255 / 14%); }
+
+/* ---------- prosjekter ---------- */
+.del { width: min(1400px, 100% - 2 * var(--side)); margin-inline: auto; padding-top: clamp(64px, 8vw, 120px); outline: 0; }
+.del > h2 { word-spacing: .06em; color: var(--ink); font-size: clamp(2rem, 3vw, 3.2rem); font-weight: 420; letter-spacing: -.042em; line-height: 1.1; text-align: center; text-wrap: balance; }
+.del > p { margin: 14px auto 0; max-width: 52ch; color: var(--muted); font-size: 1.1rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.prosjektliste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 38px); margin: clamp(32px, 4vw, 60px) 0 0; padding: 0; list-style: none; }
+.prosjekt { position: relative; display: flex; flex-direction: column; }
+.prosjektbilde { position: relative; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 10px; background: #24465f; }
+.prosjektbilde img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.prosjektlys { opacity: 0; transition: opacity .35s; }
+.prosjekttekst { flex: 1; display: flex; flex-direction: column; padding-top: 20px; }
+.prosjektnavn { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.prosjektnavn h3 { color: var(--ink); font-size: clamp(1.6rem, 2vw, 2.1rem); font-weight: 430; letter-spacing: -.04em; line-height: 1.1; }
+.prosjektsted { color: var(--muted); font-size: 1rem; }
+.prosjekttekst p { margin-top: 8px; color: var(--muted); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.prosjektbunn { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 18px; }
+.fakta { display: grid; gap: 1px; color: var(--muted); font-size: .92rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.fakta b { color: var(--ink); font-size: 1.05rem; font-weight: 620; }
+.prosjektlenke { flex: none; display: grid; place-items: center; min-height: 48px; padding: 0 22px; border-radius: 6px; background: var(--navy); color: #fff; font-size: .97rem; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
+/* Hele luken kan trykkes på. */
+.prosjektlenke::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.prosjekt:has(:focus-visible) .prosjektlys { opacity: 1; }
+@media (hover: hover) {
+  .prosjekt:hover .prosjektlys { opacity: 1; }
+  .prosjekt:hover .prosjektlenke { background: var(--gull); color: #1c2a33; }
 }
-.prosjektkort {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid #ded8d1;
-  border-radius: .8rem;
-  background: white;
-  color: inherit;
-  text-decoration: none;
+/* Uten mus er lyset alltid på. */
+@media (hover: none) { .prosjektlys { opacity: 1; } }
+
+/* ---------- slik fungerer det ---------- */
+.slik { padding-bottom: clamp(64px, 8vw, 120px); }
+.slik ol { counter-reset: steg; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 48px); margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; list-style: none; text-align: center; }
+.slik li { counter-increment: steg; }
+.slik li::before { content: counter(steg); display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border: 1px solid #a9b6b8; border-radius: 50%; color: var(--navy); font-weight: 600; }
+.slik h3 { color: var(--ink); font-size: 1.2rem; font-weight: 560; letter-spacing: -.02em; }
+.slik p { margin: 6px auto 0; max-width: 30ch; color: var(--muted); line-height: 1.5; text-wrap: balance; }
+.katalog .footer { width: min(1400px, 100% - 2 * var(--side)); margin-inline: auto; }
+
+@media (max-width: 1080px) {
+  .prosjektbunn { flex-direction: column; align-items: stretch; }
+  .slik ol { grid-template-columns: 1fr 1fr; }
 }
-.prosjektkort:focus-visible { outline: 3px solid var(--rod); outline-offset: 4px; }
-.prosjektkort:hover, .prosjektkort:focus-visible { border-color: var(--rod); }
-.prosjektbilde { position: relative; aspect-ratio: 3 / 2; background: #e7e5df; }
-.prosjektbilde img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.prosjektsted {
-  position: absolute;
-  top: .85rem;
-  left: .85rem;
-  border-radius: 2rem;
-  background: #fff;
-  padding: .25rem .7rem;
-  font-size: .875rem;
-  font-weight: 600;
+@media (max-width: 760px) {
+  .katalog .mast-inner { grid-template-columns: 1fr; justify-items: center; min-height: 78px; }
+  .katalog .mast .meny { display: none; }
+  .topp { min-height: min(820px, 100svh); padding-top: 104px; }
+  .prosjektliste { grid-template-columns: minmax(0, 520px); justify-content: center; gap: 44px; }
+  .prosjektbunn { flex-direction: row; align-items: center; }
 }
-.prosjekttekst { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 1.25rem; }
-.prosjekttekst h2 { margin: 0; font-size: 1.65rem; line-height: 1.15; letter-spacing: -.035em; }
-.prosjekttekst p { margin: .5rem 0 1.5rem; color: #58514d; }
-.prosjektlenke { margin-top: auto; color: #a72c17; font-weight: 650; text-decoration: underline; text-underline-offset: .22em; }
+@media (max-width: 480px) { .slik ol { grid-template-columns: 1fr; } }
+@media (max-width: 760px) and (max-height: 700px) { .knapp.lett { display: none; } }
