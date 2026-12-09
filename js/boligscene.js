@@ -131,6 +131,9 @@ const boligscene = (() => {
       // I rommene kan man se seg rundt. Hele boligen vipper litt med musen.
       const px = -mus[0] * Math.max(0, (bw * syn.k - W) / 2 - 1) * romAndel, py = -mus[1] * Math.max(0, (bh * syn.k - H) / 2 - 1) * romAndel;
       const v = 1 - romAndel;
+      // Rompunktene skaleres tilbake, så de er like store å trykke på uansett hvor liten boligen er.
+      const motskala = (1 / syn.k).toFixed(3);
+      if (motskala !== boks.dataset.motskala) { boks.dataset.motskala = motskala; boks.style.setProperty("--motskala", motskala); }
       filmer.style.transform = boks.style.transform = `translate(${(syn.x + px).toFixed(2)}px,${(syn.y + py).toFixed(2)}px) scale(${syn.k.toFixed(5)}) perspective(1500px) rotateY(${(mus[0] * 4 * v).toFixed(3)}deg) rotateX(${(-mus[1] * 3 * v).toFixed(3)}deg)`;
       if (Math.abs(tidMaal - tid) > .004) { tid = rolig.matches ? tidMaal : mykt(tid, tidMaal, 4.5, dt); visTid(); }
     }

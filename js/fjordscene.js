@@ -162,6 +162,8 @@ void main(){
   }
 
   // ---------- innhold ----------
+  const strek = d => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${d}"/></svg>`;
+  const PLUSS = strek("M12 5v14M5 12h14"), MINUS = strek("M5 12h14"), KRYSS = strek("M6 6l12 12M18 6 6 18");
   const valg = (liste, valgt) => liste.map(([v, t]) => `<option value="${v}"${v === valgt ? " selected" : ""}>${t}</option>`).join("");
 
   function html() {
@@ -173,10 +175,14 @@ void main(){
         <canvas aria-hidden="true"></canvas>
         <div class="fs-units" role="group" aria-label="Leilighetene i bygget. Bruk piltastene for å flytte deg.">${knapper}</div>
         <div class="fs-card" aria-live="polite"></div>
+        <div class="fs-zoom" role="group" aria-label="Zoom i bildet">
+          <button type="button" data-zoom="inn" aria-label="Zoom inn">${PLUSS}</button>
+          <button type="button" data-zoom="ut" aria-label="Zoom ut" disabled>${MINUS}</button>
+        </div>
       </div>
       <div class="fs-intro">
         <h1 id="fs-tittel">${prosjekt.navn}</h1>
-        <p>Nå kan du velge boligen din. ${matchMedia("(hover: none)").matches ? "Trykk" : "Pek"} på en veranda for å se leiligheten.</p>
+        <p>Nå kan du velge boligen din. ${matchMedia("(hover: none)").matches ? "Trykk på en veranda for å se leiligheten. Knip med to fingre for å zoome." : "Pek på en veranda for å se leiligheten."}</p>
       </div>
       <div class="fs-bar">
         <div class="fs-filters" role="group" aria-label="Filtrer boligene">
@@ -193,7 +199,7 @@ void main(){
 
   function kort(bolig, valgt) {
     const lagret = state.favorites.includes(bolig.id);
-    return `<p class="fs-num">${bolig.id}</p>
+    return `${valgt ? `<button type="button" class="fs-lukk" aria-label="Lukk">${KRYSS}</button>` : ""}<p class="fs-num">${bolig.id}</p>
       <p class="fs-meta">${bolig.rooms} rom, ${bolig.area} m² <span>${sunName(bolig.sun)}</span></p>
       <p class="fs-price">${money(bolig.price)}</p>
       ${valgt ? `<div class="fs-do">
@@ -210,6 +216,8 @@ void main(){
     const avbryt = new AbortController(), paa = {signal: avbryt.signal};
     const lys = new Float32Array(apartments.length), musMaal = [0, 0], mus = [0, 0];
     const syn = {x: 0, y: 0, w: 1, h: 1, zoom: 1.0};
+    // Zoom og flytting fra brukeren (mobil). midt er punktet i bildet som står midt på skjermen.
+    const MAKS_ZOOM = 3, bruker = {zoom: 1, midt: null};
     let bredde = 0, hoyde = 0, over = null, valgt = null, demp = 0, grafikk = null, start = 0, forrige = 0, vistKort = "", treff = null, stopp = false;
 
     const indeks = id => (Math.floor(id / 100) - 1) * 4 + id % 100 - 1;
@@ -222,15 +230,38 @@ void main(){
 
     function regnSyn() {
       if (syn.styrt) return;
-      const form = bredde / hoyde, w = Math.min(1, form / BILDE) * .972 / syn.zoom, h = w * BILDE / form;
+      const form = bredde / hoyde, w = Math.min(1, form / BILDE) * .972 / (syn.zoom * bruker.zoom), h = w * BILDE / form;
       let cx = form < 1.5 ? .605 : .5, cy = .49;
-      if (valgt || syn.zoom > 1.001) {
+      if (bruker.midt) [cx, cy] = bruker.midt;
+      else if (valgt || syn.zoom > 1.001) {
         const [mx, my] = syn.fokus ?? [.6, .5], t = 1 - 1 / syn.zoom;
         cx += (mx - cx) * t; cy += (my - cy) * t;
       }
       syn.w = w; syn.h = h;
       syn.x = Math.min(.986 - w, Math.max(.014, cx - w / 2));
       syn.y = Math.min(.986 - h, Math.max(.014, cy - h / 2));
+      if (bruker.midt) bruker.midt = [syn.x + w / 2, syn.y + h / 2];
+    }
+    // Zoomer rundt punktet (sx, sy) på skjermen, så det samme stedet i bildet blir liggende under fingrene.
+    function settZoom(ny, sx = bredde / 2, sy = hoyde / 2) {
+      ny = Math.min(MAKS_ZOOM, Math.max(1, ny));
+      if (Math.abs(ny - bruker.zoom) < .001) return;
+      const ix = syn.x + sx / bredde * syn.w, iy = syn.y + sy / hoyde * syn.h, f = bruker.zoom / ny;
+      const w = syn.w * f, h = syn.h * f;
+      bruker.zoom = ny > 1.001 ? ny : 1;
+      bruker.midt = bruker.zoom > 1 ? [ix - sx / bredde * w + w / 2, iy - sy / hoyde * h + h / 2] : null;
+      nyttSyn();
+    }
+    function panorer(dx, dy) {
+      if (!bruker.midt) return;
+      bruker.midt = [bruker.midt[0] - dx / bredde * syn.w, bruker.midt[1] - dy / hoyde * syn.h];
+      nyttSyn();
+    }
+    function nyttSyn() {
+      regnSyn(); plasserKnapper(); plasserKort();
+      stage.classList.toggle("zoomet", bruker.zoom > 1);
+      $('[data-zoom="ut"]').disabled = bruker.zoom <= 1;
+      $('[data-zoom="inn"]').disabled = bruker.zoom >= MAKS_ZOOM;
     }
     function storrelse() {
       bredde = stage.clientWidth; hoyde = stage.clientHeight;
@@ -258,6 +289,7 @@ void main(){
       const id = aktiv(), nokkel = id + "|" + valgt + "|" + state.favorites;
       card.classList.toggle("vis", Boolean(id));
       card.classList.toggle("valgt", Boolean(valgt));
+      rot.classList.toggle("har-kort", Boolean(valgt));
       if (id && nokkel !== vistKort) { card.innerHTML = kort(lookup(id), Boolean(valgt)); vistKort = nokkel; }
       plasserKort();
     }
@@ -283,8 +315,40 @@ void main(){
       settOver(e.target.closest(".fs-card, .fs-bar") ? over : finn(e));
     }, paa);
     rot.addEventListener("pointerleave", () => { musMaal[0] = musMaal[1] = 0; settOver(null); }, paa);
+    // Knip med to fingre for å zoome. Når bildet er zoomet inn, flytter én finger det.
+    const fingre = new Map();
+    let knip = null, dro = false, trykkStart = null;
+    stage.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "touch" || e.target.closest(".fs-card, .fs-zoom")) return;
+      fingre.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingre.size === 2) {
+        const [a, b] = [...fingre.values()];
+        knip = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: bruker.zoom};
+        dro = true;
+      } else if (fingre.size === 1) { dro = false; trykkStart = [e.clientX, e.clientY]; }
+    }, paa);
+    stage.addEventListener("pointermove", e => {
+      const forrigePunkt = fingre.get(e.pointerId);
+      if (!forrigePunkt) return;
+      fingre.set(e.pointerId, [e.clientX, e.clientY]);
+      if (knip && fingre.size >= 2) {
+        const [a, b] = [...fingre.values()], r = stage.getBoundingClientRect();
+        settZoom(knip.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / knip.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+      } else if (bruker.zoom > 1) {
+        if (!dro && Math.hypot(e.clientX - trykkStart[0], e.clientY - trykkStart[1]) > 8) dro = true;
+        if (dro) panorer(e.clientX - forrigePunkt[0], e.clientY - forrigePunkt[1]);
+      }
+    }, paa);
+    const slipp = e => { fingre.delete(e.pointerId); if (fingre.size < 2) knip = null; };
+    stage.addEventListener("pointerup", slipp, paa);
+    stage.addEventListener("pointercancel", slipp, paa);
+
     stage.addEventListener("click", e => {
+      const zoom = e.target.closest("[data-zoom]");
+      if (zoom) return settZoom(bruker.zoom * (zoom.dataset.zoom === "inn" ? 1.6 : 1 / 1.6));
+      if (e.target.closest(".fs-lukk")) return velg(null);
       if (e.target.closest(".fs-card")) return;
+      if (dro) { dro = false; return; }
       const id = e.target.dataset.unit ?? finn(e);
       velg(id === valgt ? null : id);
     }, paa);

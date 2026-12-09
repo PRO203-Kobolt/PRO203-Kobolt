@@ -40,6 +40,7 @@ supabase/       Databaseoppsett (tabeller, RLS og eksempeldata)
 | `js/scenes.js` | Illustrasjonene av sol og utsikt | Sol filtrering som kjøper · Bolig visualisering |
 | `js/endflow.js`, `css/endflow.css` | Sammenligning, rangering, kø og kvittering | Bolig sammenligning |
 | *(ny fil i `js/`)* | Skoler, barnehager, kollektiv osv. | Offentlig tilbud i nærheten |
+| `css/mobil.css` | Store nok trykkflater og zoom i bygningskartet på mobil (lastes sist) | Mobiltilpasset design |
 
 Ny JS-fil til boligvelgeren? Legg den i `js/` og last den i `boligvelger.html` **før** `js/app.js`.
 
