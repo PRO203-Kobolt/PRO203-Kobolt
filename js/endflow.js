@@ -13,35 +13,97 @@
     </section>`;
   }
 
-  function facts(apt) {
-    const values = [
-      ['Etasje', apt.floor + '. etasje'],
-      ['Solforhold', sunName(apt.sun)],
-      ['Utsikt', apt.view]
-    ];
-    return values.map(([term, value]) =>
-      `<div><dt>${trygg(term)}</dt><dd>${trygg(value)}</dd></div>`).join('');
+  // ---------- sammenligning ----------
+  const visning = {sted: 'hus'};
+
+  function forskjell(apt, list) {
+    if (list.length < 2) return {};
+    const merke = (verdi, velg, tekst) => {
+      const alle = list.map(verdi), best = velg(...alle);
+      return verdi(apt) === best && alle.some(v => v !== best) ? tekst : '';
+    };
+    return {
+      pris: merke(a => a.price, Math.min, 'Lavest pris'),
+      areal: merke(a => a.area, Math.max, 'Størst'),
+      etasje: merke(a => a.floor, Math.max, 'Høyest opp')
+    };
   }
 
-  function comparisonCard(apt) {
-    const unit = trygg(apt.id);
+  // Sier forskjellen med én setning når det er to boliger.
+  function oppsummering(list) {
+    if (list.length !== 2) return '';
+    const [billig, dyr] = list.slice().sort((a, b) => a.price - b.price), deler = [];
+    const m2 = dyr.area - billig.area, et = dyr.floor - billig.floor;
+    if (dyr.price !== billig.price) deler.push(`koster ${money(dyr.price - billig.price)} mer`);
+    if (m2) deler.push(`er ${Math.abs(m2)} m² ${m2 > 0 ? 'større' : 'mindre'}`);
+    if (et) deler.push(`ligger ${Math.abs(et) === 1 ? 'én etasje' : Math.abs(et) + ' etasjer'} ${et > 0 ? 'høyere' : 'lavere'}`);
+    if (!deler.length) return '';
+    const tekst = deler.length > 1 ? deler.slice(0, -1).join(', ') + ' og ' + deler.at(-1) : deler[0];
+    return `<p class="ef-oppsummert"><strong>Bolig ${trygg(dyr.id)}</strong> ${trygg(tekst)} enn bolig ${trygg(billig.id)}.</p>`;
+  }
+
+  function comparisonCard(apt, list) {
+    const unit = trygg(apt.id), f = forskjell(apt, list);
+    const rad = (navn, verdi, merke = '') => `<div><dt>${navn}</dt><dd>${merke ? `<span class="ef-merke">${merke}</span>` : ''}${trygg(verdi)}</dd></div>`;
     return `<article class="ef-compare-card">
-      <div class="ef-preview"><canvas class="apt-preview" width="512" height="250" data-id="${unit}" role="img" aria-label="Illustrert utsikt fra bolig ${unit}"></canvas></div>
+      <button class="ef-preview" type="button" data-action="detail" data-id="${unit}" aria-label="Gå inn i bolig ${unit}">
+        <img data-sammenlign="${unit}" alt="" decoding="async"><span class="ef-lys" data-lys="${unit}"></span>
+      </button>
       <div class="ef-compare-info">
         <div class="ef-unit-heading"><h2>Bolig ${unit}</h2><button class="map-save is-saved" type="button" data-action="favorite" data-id="${unit}" aria-pressed="true" aria-label="Fjern bolig ${unit} fra favoritter">${icon('heart')}</button></div>
-        <p class="ef-dimensions">${trygg(apt.rooms)} rom · ${trygg(apt.area)} m²</p>
-        <p class="ef-price">${trygg(money(apt.price))}</p>
-        <dl class="ef-facts">${facts(apt)}</dl>
+        <p class="ef-price">${trygg(money(apt.price))}${f.pris ? `<span class="ef-merke">${f.pris}</span>` : ''}</p>
+        <dl class="ef-facts">
+          ${rad('Størrelse', `${apt.rooms} rom, ${apt.area} m²`, f.areal)}
+          ${rad('Etasje', `${apt.floor}. etasje`, f.etasje)}
+          ${rad('Sol', sunName(apt.sun))}
+          ${rad('Utsikt', apt.view)}
+          ${rad('Pris per m²', money(Math.round(apt.price / apt.area)))}
+        </dl>
         <div class="ef-reason"><strong>Om prisen</strong><p>${trygg(apt.reason)}</p></div>
         <button class="ef-text-button" type="button" data-action="detail" data-id="${unit}" aria-label="Se bolig ${unit}">Se boligen ${icon('arrow')}</button>
       </div>
     </article>`;
   }
 
+  function valgrad(navn, felt, valg) {
+    return `<div class="ef-valg" role="group" aria-label="${navn}">${valg.map(([verdi, tekst]) =>
+      `<button type="button" data-${felt}="${verdi}">${tekst}</button>`).join('')}</div>`;
+  }
+
+  // Alle kortene viser samme rom på samme tid, så de kan sammenlignes rett av.
+  function visBilder() {
+    document.querySelectorAll('[data-sammenlign]').forEach(img => {
+      const apt = lookup(img.dataset.sammenlign), b = boligscene.bilde(apt, visning.sted, visning.tid);
+      const merke = img.parentElement.querySelector('[data-lys]');
+      merke.textContent = b.lys;
+      merke.className = 'ef-lys' + (b.sol ? ' sol' : '');
+      img.alt = b.alt;
+      img.classList.toggle('hus', b.sted === 'hus');
+      if (img.getAttribute('src') !== b.src) img.src = b.src;
+    });
+    document.querySelectorAll('[data-vis-rom]').forEach(b => b.setAttribute('aria-pressed', b.dataset.visRom === visning.sted));
+    document.querySelectorAll('[data-vis-tid]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.visTid) === visning.tid));
+  }
+
+  document.addEventListener('click', event => {
+    const b = event.target.closest('[data-vis-rom],[data-vis-tid]');
+    if (!b) return;
+    if (b.dataset.visRom) visning.sted = b.dataset.visRom;
+    else { visning.tid = state.hour = Number(b.dataset.visTid); save(); }
+    visBilder();
+  });
+
   window.renderCompare = function renderCompare() {
     const list = apartments();
     if (!list.length) return emptyFavorites();
-    return `<div class="ef-comparison" aria-label="Valgte boliger">${list.map(comparisonCard).join('')}</div>
+    const {rom, tider} = boligscene.valg();
+    visning.tid = tider.reduce((a, b) => Math.abs(b[0] - state.hour) < Math.abs(a[0] - state.hour) ? b : a)[0];
+    queueMicrotask(visBilder);
+    const harTur = boligscene.passer(list[0]);
+    return `${oppsummering(list)}
+      ${harTur ? `<div class="ef-velger">${valgrad('Velg rom', 'vis-rom', rom)}${valgrad('Tid på dagen', 'vis-tid', tider)}</div>` : ''}
+      <div class="ef-comparison" aria-label="Valgte boliger">${list.map(apt => comparisonCard(apt, list)).join('')}</div>
+      ${harTur ? '<p class="ef-eksempel">Bildene viser den samme toromsleiligheten som eksempel. Solen følger hver bolig.</p>' : ''}
       <div class="ef-actions">
         ${btn(list.length < 3 ? 'Finn flere boliger' : 'Til boligkartet', 'map', true)}
         ${btn('Ranger favorittene', 'rank')}

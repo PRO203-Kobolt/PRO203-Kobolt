@@ -110,7 +110,6 @@ function afterCompare() {
 function draw() {
   const view = document.querySelector("#sun-view");
   if (view) drawApartmentView(view, lookup(state.active), state.hour);
-  document.querySelectorAll("canvas.apt-preview").forEach(c => drawApartmentView(c, lookup(c.dataset.id), 18));
 }
 function render() {
   document.title = `${stepLabel(state.step)} · ${prosjekt.navn} · EIER`;
