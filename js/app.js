@@ -1,6 +1,6 @@
 "use strict";
 
-const apartments = lagBoliger(prosjekt);
+let apartments = lagBoliger(prosjekt); // byttes ut med data fra Supabase i start()
 const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
@@ -9,6 +9,7 @@ const labels = [prosjekt.samletForside ? "Velg bolig" : "Invitasjon", "Bygningsk
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
 const storeKey = `kobolt-${prosjekt.id}-test-v1`;
 let state = fresh();
+let onsketSteg = 1; // steget fra forrige gang, brukes når favorittene er hentet fra databasen
 try {
   const saved = JSON.parse(sessionStorage.getItem(storeKey));
   if (saved && Array.isArray(saved.favorites)) {
@@ -21,14 +22,82 @@ try {
       Array.isArray(saved.visited) ? saved.visited.includes(step) : step <= Number(saved.reached)
     );
     state.filters = readFilters(saved.filters || {});
-    state.step = state.submitted ? 6 : (Number(saved.step) || 1);
+    onsketSteg = Number(saved.step) || 1;
+    state.step = state.submitted ? 6 : onsketSteg;
     if (!canOpen(state.step)) state.step = state.step === 4 ? afterCompare() : 2;
     if (prosjekt.samletForside && state.step === 2) state.step = 1;
     state.visited = [...new Set([1, ...state.visited, state.step])];
     if (state.active !== saved.active || saved.favorites.some((id, i) => id !== state.favorites[i])) save();
   }
 } catch { /* The demo also works when browser storage is unavailable. */ }
-function save() { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch { /* Lagring er valgfri: siden virker uten. */ } }
+// Innloggede har favorittene og innsendingen i databasen, så de lagres ikke i nettleseren.
+function save() {
+  const lagres = kanLagreFavoritter() ? {...state, favorites:[], submitted:false} : state;
+  try { sessionStorage.setItem(storeKey, JSON.stringify(lagres)); } catch { /* Lagring er valgfri: siden virker uten. */ }
+}
+
+// Favoritter i Supabase (favoritter.js) for innloggede brukere.
+// Appen bruker bolignummer (unit.id), databasen bruker kode (unit.previousId).
+// Lagringene sendes én etter én, så de kommer fram i riktig rekkefølge.
+const kodeFor = id => lookup(id)?.previousId;
+const idFraKode = kode => apartments.find(unit => unit.previousId === kode)?.id;
+let favorittLagring = Promise.resolve();
+let favoritterHentet = false; // Vi lagrer ikke før vi vet hva som ligger i databasen, så gamle valg ikke blir overskrevet.
+function lagreFavoritterIDb(fjernet = []) {
+  if (!kanLagreFavoritter()) return;
+  if (!favoritterHentet) { notify("Favorittene dine er ikke hentet. Last siden på nytt, så blir valgene lagret."); return; }
+  const koder = state.favorites.map(kodeFor), fjernetKoder = fjernet.map(kodeFor);
+  favorittLagring = favorittLagring.then(async () => {
+    await fjernFavoritter(prosjekt.id, fjernetKoder);
+    await lagreRangering(prosjekt.id, koder);
+  }).catch(error => {
+    console.error(error);
+    notify("Favorittene ble ikke lagret. Sjekk nettforbindelsen og prøv igjen.");
+  });
+}
+// Fyller state.favorites og state.submitted fra databasen. Svarer true hvis noe ble endret.
+async function hentFavoritterFraDb() {
+  try {
+    const rader = await hentFavoritter(prosjekt.id);
+    favoritterHentet = true;
+    const innsendt = rader.some(rad => rad.innsendt), valgtFor = state.favorites;
+    const iBasen = [...new Set((innsendt ? rader.filter(rad => rad.innsendt) : rader).map(rad => idFraKode(rad.kode)).filter(Boolean))];
+    // Boligene man valgte før innloggingen, kommer først. Er valget alt sendt inn, er det innsendingen som gjelder.
+    const lagret = (innsendt ? iBasen : [...new Set([...valgtFor, ...iBasen])]).slice(0, 3);
+    if (!lagret.length) {
+      lagreFavoritterIDb(); // tar med favoritter som ble valgt før innloggingen
+      return false;
+    }
+    if (lagret.join() === state.favorites.join() && innsendt === state.submitted) { if (!innsendt) lagreFavoritterIDb(); return false; }
+    state.favorites = lagret;
+    state.submitted = innsendt;
+    if (!innsendt && valgtFor.length) lagreFavoritterIDb();
+    return true;
+  } catch (error) {
+    console.error(error);
+    notify("Kunne ikke hente favorittene dine. Prøv å laste siden på nytt.");
+    return false;
+  }
+}
+let senderInn = false;
+async function sendInn() {
+  if (senderInn) return;
+  if (!favoritterHentet) { notify("Favorittene dine er ikke hentet. Last siden på nytt og prøv igjen."); return; }
+  senderInn = true;
+  try {
+    await favorittLagring;
+    await lagreRangering(prosjekt.id, state.favorites.map(kodeFor));
+    await sendInnValg(prosjekt.id, state.favorites.map(kodeFor));
+  } catch (error) {
+    console.error(error);
+    notify("Boligvalget ble ikke sendt inn. Sjekk nettforbindelsen og prøv igjen.");
+    return;
+  } finally {
+    senderInn = false;
+  }
+  state.submitted = true;
+  visit(6);
+}
 const paths = {
   arrow:"M4 12h15m-6-6 6 6-6 6", left:"M20 12H5m6-6-6 6 6 6", up:"m6 15 6-6 6 6", down:"m6 9 6 6 6-6",
   heart:"M20.8 4.7a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z",
@@ -195,6 +264,7 @@ function reorder(id, dest, retning) {
   const src = state.favorites.indexOf(id);
   if (state.submitted || src < 0 || src === dest || dest < 0 || dest >= state.favorites.length) return;
   state.favorites.splice(src,1);state.favorites.splice(dest,0,id);
+  lagreFavoritterIDb();
   // Fokus blir på den samme pilen, så man kan trykke flere ganger. Er boligen øverst eller nederst, går det til den andre pilen.
   const rad = `[data-rank-id="${CSS.escape(id)}"]`;
   refreshControl(`${rad} button:not(:disabled)`);
@@ -214,7 +284,7 @@ function askReset() {
   dialog.addEventListener("close", () => {
     const restart = dialog.returnValue === "start";
     dialog.remove();
-    if (restart) { state = fresh(); notify(""); visit(1); }
+    if (restart) { const gamle = state.favorites; state = fresh(); lagreFavoritterIDb(gamle); notify(""); visit(1); }
   });
   document.body.append(dialog);dialog.showModal();
 }
@@ -233,6 +303,7 @@ document.addEventListener("click", event => {
       if (i >= 0) state.favorites.splice(i,1);
       else if (state.favorites.length < 3) state.favorites.push(id);
       else { notify("Du har tre favoritter. Fjern én for å legge til en ny."); break; }
+      lagreFavoritterIDb(i >= 0 ? [id] : []);
       if (state.step === 4 && !canOpen(4)) {
         visit(afterCompare(), true);
       } else {
@@ -247,10 +318,7 @@ document.addEventListener("click", event => {
     case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1),action); break;
     case "submit":
       if (!bruker) { visInnlogging("Du må logge inn for å sende inn boligvalget."); break; }
-      if (state.step === 5 && state.favorites.length) {
-        state.submitted = true;
-        visit(6);
-      }
+      if (state.step === 5 && state.favorites.length) sendInn();
       break;
     case "step": if (canNavigate(Number(b.dataset.step))) visit(Number(b.dataset.step)); break;
     case "clear-filters": state.filters=emptyFilters(); refreshControl('[data-filter="rooms"]'); break;
@@ -273,11 +341,60 @@ window.addEventListener("popstate", event => {
   if (Number.isInteger(target) && state.visited.includes(target) && canOpen(target)) visit(target,true);
   else if (target === 4 && !state.submitted && !canOpen(4)) visit(afterCompare(), true);
 });
-if (prosjektId === prosjekt.id) {
+// Innlogging og utlogging. INITIAL_SESSION kommer én gang når siden lastes.
+// setTimeout fordi Supabase ikke tåler nye kall inne i selve lytteren.
+let startet = false, innloggetId = null;
+const forsteInnlogging = new Promise(ferdig => {
+  if (!db) return ferdig();
+  setTimeout(ferdig, 3000); // siden skal vises selv om innloggingen henger
+  db.auth.onAuthStateChange((hendelse, sesjon) => {
+    const brukerId = sesjon?.user?.id ?? null;
+    if (hendelse === "INITIAL_SESSION") { innloggetId = brukerId; setTimeout(ferdig, 0); return; }
+    if (brukerId === innloggetId) return; // f.eks. fornyet token, samme bruker
+    innloggetId = brukerId;
+    setTimeout(() => byttBruker(brukerId), 0);
+  });
+});
+async function byttBruker(brukerId) {
+  favoritterHentet = false;
+  if (!startet) return; // start() henter favorittene selv
+  if (brukerId) {
+    const hadde = state.favorites.length;
+    if (!await hentFavoritterFraDb()) return;
+    if (state.submitted) {
+      visit(6, true);
+      if (hadde) notify("Du har alt sendt inn et boligvalg i dette prosjektet. Her er kvitteringen.");
+      return;
+    }
+  } else {
+    // Utlogget: favorittene hører til kontoen og skal ikke bli liggende i nettleseren.
+    if (!state.favorites.length && !state.submitted) return;
+    state.favorites = [];
+    state.submitted = false;
+  }
+  if (state.submitted) visit(6, true);
+  else if (canOpen(state.step)) { save(); render(); }
+  else visit(afterCompare(), true);
+}
+async function start() {
   const frist = document.querySelector(".deadline b");
   if (frist) frist.textContent = prosjekt.frist;
+  await hentProsjektdata();
+  apartments = lagBoliger(prosjekt);
+  if (frist) frist.textContent = prosjekt.frist;
+  await forsteInnlogging;
+  if (kanLagreFavoritter() && await hentFavoritterFraDb()) {
+    state.step = state.submitted ? 6 : canOpen(onsketSteg) ? onsketSteg : canOpen(state.step) ? state.step : afterCompare();
+    if (prosjekt.samletForside && state.step === 2) state.step = 1;
+    state.visited = [...new Set([...state.visited, state.step])];
+    save();
+  }
+  startet = true;
   try { history.replaceState({eierStep:state.step}, ""); } catch { /* Historikken er valgfri. */ }
   render();
+}
+if (prosjektId === prosjekt.id) {
+  start();
 } else {
   location.replace("index.html");
 }

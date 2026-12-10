@@ -2,14 +2,16 @@
 <html lang="nb">
 <head>
   <meta charset="utf-8">
-  <!-- Nettleseren kjører bare kode fra oss selv. Stopper XSS hvis noe likevel slipper inn. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <!-- Nettleseren kjører bare kode fra oss selv og Supabase. Stopper XSS hvis noe likevel slipper inn. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://hrtgmiwdhdzjqtqpqcry.supabase.co; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#24465f">
   <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
   <title>EIER Boligvelgeren · Velg ditt nye hjem</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/prosjekter.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
+  <script src="js/supabase.js" defer></script>
   <script src="js/prosjekter.js" defer></script>
   <script src="js/prosjektoversikt.js" defer></script>
 </head>

@@ -5,10 +5,11 @@ import globals from "globals";
 // Her står hvilke navn hver fil gjør tilgjengelig for de andre. Lager du et nytt
 // felles navn, legg det til under riktig fil. Navnene kan leses, men ikke overskrives.
 const fellesNavn = {
-  "prosjekter.js": ["PROSJEKTER", "lagBoliger", "prosjekt", "prosjektId"],
+  "prosjekter.js": ["PROSJEKTER", "lagBoliger", "hentProsjektdata", "prosjekt", "prosjektId"],
   "supabase.js": ["db"],
   "trygg.js": ["trygg"],
   "auth.js": ["bruker", "visInnlogging"],
+  "favoritter.js": ["kanLagreFavoritter", "hentFavoritter", "lagreRangering", "fjernFavoritter", "sendInnValg"],
   "boligfilter.js": ["emptyFilters", "hasActiveFilters", "matches", "minAreas", "priceChoices",
     "readFilters", "readLimit", "roomChoices", "sunChoices"],
   "building.js": ["renderBuildingMap"],

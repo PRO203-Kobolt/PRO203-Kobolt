@@ -105,8 +105,59 @@ function lagBoliger(prosjekt) {
   const boliger = [];
   for (let floor = 1; floor <= prosjekt.etasjer; floor++) {
     for (let slot = 0; slot < 4; slot++) {
-      boliger.push(prosjekt.plan ? boligFraPlan(prosjekt, floor, slot) : fjordtunetBolig(floor, slot));
+      boliger.push(medDatabasedata(prosjekt, prosjekt.plan ? boligFraPlan(prosjekt, floor, slot) : fjordtunetBolig(floor, slot)));
     }
   }
   return boliger;
+}
+
+// Prosjekter og boliger fra Supabase.
+// Dataene over er reserve: de brukes når db er null (uten nett) eller hentingen feiler.
+// Det som hører til bildene og 3D-scenene (bilde, bygning, etasjer, plassering) står
+// fortsatt her, fordi koordinatene i bygning.hjorner er laget for akkurat de bildene.
+// En bolig i appen kobles til raden i databasen med prosjekt_id og kode (= previousId).
+let databaseBoliger = null; // "prosjekt_id|kode" -> rad fra boliger
+
+const fristFormat = new Intl.DateTimeFormat("nb-NO", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo"});
+function formaterFrist(tidspunkt) {
+  const del = Object.fromEntries(fristFormat.formatToParts(new Date(tidspunkt)).map(d => [d.type, d.value]));
+  return `${del.day}. ${del.month} kl. ${del.hour}.${del.minute}`; // f.eks. «27. nov. kl. 12.00»
+}
+
+function medDatabasedata(prosjekt, bolig) {
+  const rad = databaseBoliger?.get(prosjekt.id + "|" + bolig.previousId);
+  if (!rad) return bolig;
+  return {
+    ...bolig,
+    // Utsikt, balkong og tekster står her på siden, fordi de er skrevet til de nye bildene. Databasen har de gamle.
+    rooms: rad.rom, area: rad.areal, price: rad.pris, sun: rad.sol
+  };
+}
+
+// Svarer true hvis dataene kom fra Supabase, false hvis de faste dataene brukes.
+async function hentProsjektdata() {
+  if (typeof db === "undefined" || !db) return false;
+  try {
+    const tidsfrist = AbortSignal.timeout(4000);
+    const [prosjekter, boliger] = await Promise.all([
+      db.from("prosjekter").select("id, navn, sted, bygg, beskrivelse, frist, ko_plass").abortSignal(tidsfrist),
+      db.from("boliger").select("prosjekt_id, kode, rom, areal, pris, sol, utsikt, balkong, prisforklaring").abortSignal(tidsfrist)
+    ]);
+    if (prosjekter.error) throw prosjekter.error;
+    if (boliger.error) throw boliger.error;
+    for (const rad of prosjekter.data) {
+      const prosjekt = PROSJEKTER.find(p => p.id === rad.id);
+      if (!prosjekt) continue; // prosjekter uten bilder og 3D-oppsett her kan ikke vises
+      Object.assign(prosjekt, {
+        navn: rad.navn, sted: rad.sted, bygg: rad.bygg,
+        frist: new Date(rad.frist) > new Date() ? formaterFrist(rad.frist) : prosjekt.frist, // en utløpt frist i databasen skal ikke skjule den nye
+        koPlass: rad.ko_plass ?? prosjekt.koPlass
+      });
+    }
+    databaseBoliger = new Map(boliger.data.map(rad => [rad.prosjekt_id + "|" + rad.kode, rad]));
+    return true;
+  } catch (error) {
+    console.warn("Bruker de faste boligdataene fordi hentingen fra Supabase feilet:", error);
+    return false;
+  }
 }

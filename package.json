@@ -8,7 +8,8 @@
     "lint:html": "html-validate \"*.html\"",
     "test:xss": "node tests/xss.mjs",
     "test:klikk": "node tests/klikk.mjs",
-    "test:flyt": "node tests/flyt.mjs"
+    "test:flyt": "node tests/flyt.mjs",
+    "test:favoritter": "node tests/favoritter.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
