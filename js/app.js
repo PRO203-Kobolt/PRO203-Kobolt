@@ -4,7 +4,7 @@ let apartments = lagBoliger(prosjekt); // byttes ut med data fra Supabase i star
 const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
-const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Kveldssol"})[value];
+const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Ettermiddagssol"})[value];
 const labels = [prosjekt.samletForside ? "Velg bolig" : "Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
 const storeKey = `kobolt-${prosjekt.id}-test-v1`;

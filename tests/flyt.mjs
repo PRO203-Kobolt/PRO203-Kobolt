@@ -50,6 +50,29 @@ try {
   const farge = await js(String.raw`getComputedStyle(document.querySelector("#innlogging .btn")).color.match(/\d+/g).slice(0, 3).map(Number)`);
   sjekk("«Logg inn» er lys på den mørke forsiden", Math.min(...farge) > 180, farge);
 
+  // Alle prosjektene har de samme tidene og filtrene. Ingen tider ser like ut, og om kvelden er det aldri sol.
+  const like = {};
+  for (const p of ["fjordtunet", "parkhagen", "teglverket"]) {
+    await start(p, {step: 2, visited: [1, 2]});
+    const felles = {filtre: await js(`[...document.querySelectorAll("[data-filter]")].map(f => f.dataset.filter + ":" + [...f.options].map(o => o.text)).join(" | ")`)};
+    const finn = await js(`Object.fromEntries(["morning", "day", "evening"].map(s => [s, apartments.filter(a => a.sun === s).slice(0, 2).map(a => a.id)]))`);
+    for (const [s, ider] of Object.entries(finn)) {
+      await start(p, {step: 4, visited: [1, 3, 4], active: ider[0], favorites: ider});
+      for (const rom of ["hus", "stue"]) {
+        const syn = await js(`(document.querySelector("[data-vis-rom=${rom}]").click(), [...document.querySelectorAll("[data-vis-tid]")].map(b => { b.click(); const k = document.querySelector(".ef-preview"); return {navn: b.textContent, lys: k.querySelector("[data-lys]").textContent, bilde: k.querySelector("img").getAttribute("src").split("/").pop() + k.dataset.toning}; }))`);
+        sjekk(`Fire ulike tider: ${p}, ${s}, ${rom}`, syn.length === 4 && new Set(syn.map(x => x.bilde)).size === 4, syn);
+        sjekk(`Mørkt og uten sol om kvelden: ${p}, ${s}, ${rom}`, syn.at(-1).navn === "Kveld" && syn.at(-1).lys === "Ikke sol nå" && syn.at(-1).bilde.includes("-K"), syn.at(-1));
+        felles[s + rom] = syn;
+      }
+      await start(p, {step: 3, visited: [1, 3], active: ider[0], hour: 14});
+      await pause(2500);
+      felles["tur" + s] = await js(`[...document.querySelectorAll("[data-tid]")].map(b => { b.click(); return b.textContent + ": " + document.querySelector(".bs-lys-naa").textContent; })`);
+      sjekk(`Boligen viser sol én gang, ikke om kvelden: ${p}, ${s}`, felles["tur" + s].filter(t => t.endsWith("Sol inn nå")).length === 1 && felles["tur" + s].at(-1) === "Kveld: Ikke sol nå", felles["tur" + s]);
+    }
+    like[p] = JSON.stringify(felles);
+  }
+  sjekk("Alle tre prosjektene har like tider, lys og filtre", new Set(Object.values(like)).size === 1, like);
+
   // Hver side skal ha et ikon i fanen.
   for (const side of ["index.html", "boligvelger.html", "team.html"]) {
     await apne(BASE + side);

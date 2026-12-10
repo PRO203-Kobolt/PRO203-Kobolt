@@ -77,10 +77,13 @@
       const merke = img.parentElement.querySelector('[data-lys]');
       merke.textContent = b.lys;
       merke.className = 'ef-lys' + (b.sol ? ' sol' : '');
+      img.parentElement.dataset.toning = b.toning ?? '';
       img.alt = b.alt;
       img.classList.toggle('hus', b.sted === 'hus');
       if (img.getAttribute('src') !== b.src) img.src = b.src;
     });
+    // Badet har ingen vinduer, så der er det ingen tid å velge.
+    document.querySelectorAll('[data-vis-tid]').forEach(b => b.disabled = visning.sted === 'bad');
     document.querySelectorAll('[data-vis-rom]').forEach(b => b.setAttribute('aria-pressed', b.dataset.visRom === visning.sted));
     document.querySelectorAll('[data-vis-tid]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.visTid) === visning.tid));
   }

@@ -189,7 +189,7 @@ void main(){
           <label><span>Rom</span><select data-filter="rooms">${valg([["all", "Alle"], ...roomChoices().map(r => [r, r + " rom"])], f.rooms)}</select></label>
           <label><span>Makspris</span><select data-filter="price">${valg([["all", "Alle"], ["4500000", "4,5 mill."], ["5000000", "5 mill."], ["6000000", "6 mill."]], f.price)}</select></label>
           <label><span>Størrelse</span><select data-filter="minArea">${valg([["all", "Alle"], ...minAreas.map(m => [m, "Fra " + m + " m²"])], f.minArea)}</select></label>
-          <label><span>Sol</span><select data-filter="sun">${valg([["all", "Alle"], ["morning", "Morgen"], ["day", "Midt på dagen"], ["evening", "Kveld"]], f.sun)}</select></label>
+          <label><span>Sol</span><select data-filter="sun">${valg([["all", "Alle"], ["morning", "Morgen"], ["day", "Midt på dagen"], ["evening", "Ettermiddag"]], f.sun)}</select></label>
           <button type="button" class="fs-clear" data-action="clear-filters" hidden></button>
         </div>
         <div class="fs-next"></div>

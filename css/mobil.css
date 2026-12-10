@@ -61,3 +61,10 @@
 @media (max-width: 899px) {
   .bs { overflow-x: clip; }
 }
+
+/* Sammenligningen: alle fire tidene skal synes uten å bla, og prisen skal stå på én linje. */
+@media (max-width: 599px) {
+  .ef-valg[aria-label="Tid på dagen"] { display: grid; grid-template-columns: auto auto auto auto; width: 100%; }
+  .ef-valg[aria-label="Tid på dagen"] button { padding: 6px 2px; white-space: normal; font-size: .82rem; line-height: 1.15; }
+  .ef-row-price { white-space: nowrap; max-width: none; font-size: .78rem; }
+}

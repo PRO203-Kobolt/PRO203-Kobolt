@@ -31,7 +31,13 @@
 .ef-preview:hover img { transform: scale(1.03); }
 .ef-preview:focus-visible { outline: 3px solid #427a99; outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .ef-preview img { transition: none; } .ef-preview:hover img { transform: none; } }
-.ef-lys { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 99px; font-size: .8rem; font-weight: 600; color: #fff; background: rgb(16 38 54 / 72%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ef-preview::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+.ef-preview[data-toning=morgen]::after { background: rgb(226 234 244); }
+.ef-preview[data-toning=ettermiddag]::after { background: rgb(255 240 220); }
+.ef-preview[data-toning=natt]::after { background: radial-gradient(ellipse 50% 58% at 52% 50%, rgb(255 226 180) 25%, rgb(150 150 165) 72%, rgb(80 96 130)); }
+.ef-preview[data-toning=natt-rom]::after { background: rgb(190 194 214); }
+.ef-valg button:disabled { opacity: .4; cursor: default; }
+.ef-lys { z-index: 1; position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 99px; font-size: .8rem; font-weight: 600; color: #fff; background: rgb(16 38 54 / 72%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .ef-lys.sol { color: #3a2500; background: rgb(255 214 130 / 90%); }
 .ef-lys:empty { display: none; }
 .ef-merke { display: inline-block; margin: 0 8px; padding: 2px 8px; border-radius: 99px; background: #dfeae3; color: #1f4a39; font-size: .76rem; font-weight: 600; letter-spacing: 0; vertical-align: middle; white-space: nowrap; }

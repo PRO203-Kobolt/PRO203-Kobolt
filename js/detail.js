@@ -7,7 +7,7 @@ window.renderDetail = function renderDetail() {
   const amenities = [apartment.rooms + " rom", apartment.area + " m²", apartment.floor + ". etasje"];
   if (apartment.balcony) amenities.push("Balkong");
 
-  const timePresets = [[8, "Morgen"], [14, "Midt på dagen"], [19, "Kveld"]];
+  const timePresets = [[8, "Morgen"], [13, "Midt på dagen"], [17, "Ettermiddag"], [20, "Kveld"]];
   const presets = timePresets.map(([value, label]) =>
     `<button type="button" class="detail-preset${value === state.hour ? " active" : ""}"
       data-action="set-hour" data-hour="${value}" aria-pressed="${value === state.hour}">${label}</button>`
