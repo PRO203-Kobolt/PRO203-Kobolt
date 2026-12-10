@@ -12,7 +12,7 @@ if (PROSJEKTER.some(prosjekt => prosjekt.id === direktevalg)) {
   location.replace(boligvelgerLenke(direktevalg));
 }
 
-for (const prosjekt of PROSJEKTER) {
+function leggTilProsjektkort(prosjekt) {
   const kort = kortmal.content.cloneNode(true);
   const tekst = (velger, innhold) => { kort.querySelector(velger).textContent = innhold; };
   const lavestePris = Math.min(...lagBoliger(prosjekt).map(bolig => bolig.price));
@@ -31,3 +31,6 @@ for (const prosjekt of PROSJEKTER) {
   lenke.setAttribute("aria-label", "Velg bolig i " + prosjekt.navn);
   prosjektliste.append(kort);
 }
+
+// Kortene tegnes når dataene er hentet fra Supabase, eller med de faste dataene hvis det feiler.
+hentProsjektdata().then(() => PROSJEKTER.forEach(leggTilProsjektkort));
