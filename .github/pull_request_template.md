@@ -9,6 +9,7 @@
 
 ## Sjekkliste for den som lager PR-en
 - [ ] Testet i nettleseren
+- [ ] De automatiske sjekkene (ESLint og HTML-validering) er grønne
 - [ ] Endrer ikke andres filer uten avtale
 - [ ] README er oppdatert hvis endringen påvirker oppsett, filer eller database
 
