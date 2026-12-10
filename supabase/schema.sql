@@ -34,17 +34,39 @@ create table boliger (
 
 -- En kjøpers favoritt. Rangering 1-3 settes når kjøperen rangerer.
 -- innsendt er tom til kjøperen sender inn ønskelisten.
+-- prosjekt_id fylles ut av databasen fra bolig_id (se triggeren under),
+-- så frontend trenger ikke sende den.
 create table valg (
-  id        bigint generated always as identity primary key,
-  bruker_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  bolig_id  bigint not null references boliger (id) on delete cascade,
-  rangering smallint check (rangering between 1 and 3),
-  innsendt  timestamptz,
-  opprettet timestamptz not null default now(),
-  unique (bruker_id, bolig_id)
+  id          bigint generated always as identity primary key,
+  bruker_id   uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  bolig_id    bigint not null references boliger (id) on delete cascade,
+  prosjekt_id text not null references prosjekter (id) on delete cascade,
+  rangering   smallint check (rangering between 1 and 3),
+  innsendt    timestamptz,
+  opprettet   timestamptz not null default now(),
+  unique (bruker_id, bolig_id),
+  -- Rangeringen er unik per bruker i hvert prosjekt. Deferrable, så to boliger
+  -- kan bytte plass i én upsert: regelen sjekkes når setningen er ferdig.
+  constraint valg_bruker_id_prosjekt_id_rangering_key
+    unique (bruker_id, prosjekt_id, rangering) deferrable initially immediate
 );
 
 create index valg_bruker_id_idx on valg (bruker_id);
+create index valg_prosjekt_id_idx on valg (prosjekt_id);
+
+-- Setter prosjekt_id fra boligen, så den alltid stemmer med bolig_id.
+create or replace function public.valg_sett_prosjekt()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  select b.prosjekt_id into new.prosjekt_id
+  from public.boliger b where b.id = new.bolig_id;
+  return new;
+end;
+$$;
+
+create trigger valg_sett_prosjekt
+  before insert or update of bolig_id, prosjekt_id on valg
+  for each row execute function public.valg_sett_prosjekt();
 
 -- Tilgang via Data API. Prosjektet er satt opp uten automatisk tilgang,
 -- så vi gir bare de rettighetene appen faktisk trenger.
