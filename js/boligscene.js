@@ -161,7 +161,7 @@ const boligscene = (() => {
       rot.style.setProperty("--k", myk(k).toFixed(3));
       rot.style.setProperty("--morgen", (klem((11 - tid) / 2, 0, 1) * (1 - myk(s))).toFixed(3));
       rot.style.setProperty("--ettermiddag", (klem(tid - 14.5, 0, 1) * (1 - myk(s)) * (1 - myk(k))).toFixed(3));
-      rot.classList.toggle("natt", k > .5);
+      rot.classList.toggle("natt", k > .5 && !rot.classList.contains("intro"));
       lysNaa();
       if (document.activeElement !== skyver || Math.abs(skyver.value - tidMaal) > .06) skyver.value = tid;
       const naermest = TIDER.reduce((x, y) => Math.abs(y[0] - tidMaal) < Math.abs(x[0] - tidMaal) ? y : x);
@@ -346,6 +346,7 @@ const boligscene = (() => {
       if (stopp) return;
       flytur = false;
       rot.classList.remove("intro", "landet", "gjennom");
+      visTid();
       if (W < 900) { modus = "hus"; storrelse(); }
       requestAnimationFrame(() => requestAnimationFrame(() => stopp || modus !== "land" || gaaTil("hus", 1100)));
       document.body.classList.remove("bs-intro");
