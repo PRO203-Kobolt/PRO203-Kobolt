@@ -13,13 +13,13 @@ Siden publiseres automatisk fra `main`. Når en pull request merges, er endringe
 
 ## Kjør prosjektet
 Åpne [prosjektoversikten](index.html) i nettleseren og velg et prosjekt. For å teste invitasjonen fra SMS kan du gå rett til [Fjordtunet](boligvelger.html?prosjekt=fjordtunet). Begge innganger fungerer offline.
-`team.html` er kjøreplanen og testarket for testleder.
+`team.html` er planen og testarket for brukertest runde 2.
 
 ## Mappestruktur
 ```
 index.html      Prosjektoversikt – åpne denne i nettleseren
 boligvelger.html Invitasjon og boligvalg for valgt prosjekt
-team.html       Kjøreplan og testark for testleder
+team.html       Plan og testark for brukertest runde 2
 css/            Utseende (én fil per del av appen)
 js/             Logikk (én fil per del av appen)
 assets/         Prosjektbilde og skrifttype
