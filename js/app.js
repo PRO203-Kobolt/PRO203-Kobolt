@@ -189,7 +189,7 @@ function refreshControl(selector) {
 }
 function reorder(id, dest) {
   const src = state.favorites.indexOf(id);
-  if (state.submitted || src < 0 || dest < 0 || dest >= state.favorites.length) return;
+  if (state.submitted || src < 0 || src === dest || dest < 0 || dest >= state.favorites.length) return;
   state.favorites.splice(src,1);state.favorites.splice(dest,0,id);
   refreshControl(`[data-rank-id="${id}"] button:not(:disabled)`);
   notify(`Bolig ${id} er nå valg nummer ${dest + 1}.`);
@@ -259,18 +259,6 @@ document.addEventListener("change", event => {
   refreshControl(`[data-filter="${field}"]`);
   notify(`${matches().length} treff i bygget.`);
 });
-let dragged = null;
-document.addEventListener("dragstart", event => {
-  dragged = event.target.closest("[data-rank-id]")?.dataset.rankId;
-  if (dragged) { event.dataTransfer.setData("text/plain",dragged); event.dataTransfer.effectAllowed="move"; }
-});
-document.addEventListener("dragover", event => { if (dragged && event.target.closest("[data-rank-id]")) event.preventDefault(); });
-document.addEventListener("drop", event => {
-  const to = event.target.closest("[data-rank-id]")?.dataset.rankId;
-  if (dragged && to) { event.preventDefault(); reorder(dragged,state.favorites.indexOf(to)); }
-  dragged = null;
-});
-document.addEventListener("dragend", () => dragged = null);
 let resizeFrame;
 window.addEventListener("resize", () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(draw); });
 window.addEventListener("popstate", event => {
