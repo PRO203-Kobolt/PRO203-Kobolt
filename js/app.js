@@ -42,8 +42,10 @@ function save() {
 const kodeFor = id => lookup(id)?.previousId;
 const idFraKode = kode => apartments.find(unit => unit.previousId === kode)?.id;
 let favorittLagring = Promise.resolve();
+let favoritterHentet = false; // Vi lagrer ikke før vi vet hva som ligger i databasen, så gamle valg ikke blir overskrevet.
 function lagreFavoritterIDb(fjernet = []) {
   if (!kanLagreFavoritter()) return;
+  if (!favoritterHentet) { notify("Favorittene dine er ikke hentet. Last siden på nytt, så blir valgene lagret."); return; }
   const koder = state.favorites.map(kodeFor), fjernetKoder = fjernet.map(kodeFor);
   favorittLagring = favorittLagring.then(async () => {
     await fjernFavoritter(prosjekt.id, fjernetKoder);
@@ -57,15 +59,19 @@ function lagreFavoritterIDb(fjernet = []) {
 async function hentFavoritterFraDb() {
   try {
     const rader = await hentFavoritter(prosjekt.id);
-    const lagret = [...new Set(rader.map(rad => idFraKode(rad.kode)).filter(Boolean))].slice(0, 3);
+    favoritterHentet = true;
+    const innsendt = rader.some(rad => rad.innsendt), valgtFor = state.favorites;
+    const iBasen = [...new Set((innsendt ? rader.filter(rad => rad.innsendt) : rader).map(rad => idFraKode(rad.kode)).filter(Boolean))];
+    // Boligene man valgte før innloggingen, kommer først. Er valget alt sendt inn, er det innsendingen som gjelder.
+    const lagret = (innsendt ? iBasen : [...new Set([...valgtFor, ...iBasen])]).slice(0, 3);
     if (!lagret.length) {
       lagreFavoritterIDb(); // tar med favoritter som ble valgt før innloggingen
       return false;
     }
-    const innsendt = rader.some(rad => rad.innsendt);
-    if (lagret.join() === state.favorites.join() && innsendt === state.submitted) return false;
+    if (lagret.join() === state.favorites.join() && innsendt === state.submitted) { if (!innsendt) lagreFavoritterIDb(); return false; }
     state.favorites = lagret;
     state.submitted = innsendt;
+    if (!innsendt && valgtFor.length) lagreFavoritterIDb();
     return true;
   } catch (error) {
     console.error(error);
@@ -76,9 +82,11 @@ async function hentFavoritterFraDb() {
 let senderInn = false;
 async function sendInn() {
   if (senderInn) return;
+  if (!favoritterHentet) { notify("Favorittene dine er ikke hentet. Last siden på nytt og prøv igjen."); return; }
   senderInn = true;
   try {
     await favorittLagring;
+    await lagreRangering(prosjekt.id, state.favorites.map(kodeFor));
     await sendInnValg(prosjekt.id, state.favorites.map(kodeFor));
   } catch (error) {
     console.error(error);
@@ -338,7 +346,7 @@ window.addEventListener("popstate", event => {
 let startet = false, innloggetId = null;
 const forsteInnlogging = new Promise(ferdig => {
   if (!db) return ferdig();
-  setTimeout(ferdig, 5000); // siden skal vises selv om innloggingen henger
+  setTimeout(ferdig, 3000); // siden skal vises selv om innloggingen henger
   db.auth.onAuthStateChange((hendelse, sesjon) => {
     const brukerId = sesjon?.user?.id ?? null;
     if (hendelse === "INITIAL_SESSION") { innloggetId = brukerId; setTimeout(ferdig, 0); return; }
@@ -348,9 +356,16 @@ const forsteInnlogging = new Promise(ferdig => {
   });
 });
 async function byttBruker(brukerId) {
+  favoritterHentet = false;
   if (!startet) return; // start() henter favorittene selv
   if (brukerId) {
+    const hadde = state.favorites.length;
     if (!await hentFavoritterFraDb()) return;
+    if (state.submitted) {
+      visit(6, true);
+      if (hadde) notify("Du har alt sendt inn et boligvalg i dette prosjektet. Her er kvitteringen.");
+      return;
+    }
   } else {
     // Utlogget: favorittene hører til kontoen og skal ikke bli liggende i nettleseren.
     if (!state.favorites.length && !state.submitted) return;
@@ -362,9 +377,10 @@ async function byttBruker(brukerId) {
   else visit(afterCompare(), true);
 }
 async function start() {
+  const frist = document.querySelector(".deadline b");
+  if (frist) frist.textContent = prosjekt.frist;
   await hentProsjektdata();
   apartments = lagBoliger(prosjekt);
-  const frist = document.querySelector(".deadline b");
   if (frist) frist.textContent = prosjekt.frist;
   await forsteInnlogging;
   if (kanLagreFavoritter() && await hentFavoritterFraDb()) {

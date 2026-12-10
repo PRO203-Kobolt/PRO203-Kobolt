@@ -39,7 +39,8 @@ async function hentFavoritter(prosjektId) {
     .eq("bruker_id", bruker.id)
     .eq("prosjekt_id", prosjektId)
     .order("rangering", { ascending: true, nullsFirst: false })
-    .order("opprettet", { ascending: true });
+    .order("opprettet", { ascending: true })
+    .abortSignal(AbortSignal.timeout(5000));
   if (error) throw error;
   return data.map(rad => {
     favorittBoligIder.set(prosjektId + "|" + rad.boliger.kode, rad.bolig_id);

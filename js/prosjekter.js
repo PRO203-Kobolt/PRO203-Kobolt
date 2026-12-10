@@ -129,8 +129,8 @@ function medDatabasedata(prosjekt, bolig) {
   if (!rad) return bolig;
   return {
     ...bolig,
-    rooms: rad.rom, area: rad.areal, price: rad.pris, sun: rad.sol, balcony: rad.balkong,
-    view: rad.utsikt ?? bolig.view, reason: rad.prisforklaring ?? bolig.reason
+    // Utsikt, balkong og tekster står her på siden, fordi de er skrevet til de nye bildene. Databasen har de gamle.
+    rooms: rad.rom, area: rad.areal, price: rad.pris, sun: rad.sol
   };
 }
 
@@ -138,7 +138,7 @@ function medDatabasedata(prosjekt, bolig) {
 async function hentProsjektdata() {
   if (typeof db === "undefined" || !db) return false;
   try {
-    const tidsfrist = AbortSignal.timeout(8000);
+    const tidsfrist = AbortSignal.timeout(4000);
     const [prosjekter, boliger] = await Promise.all([
       db.from("prosjekter").select("id, navn, sted, bygg, beskrivelse, frist, ko_plass").abortSignal(tidsfrist),
       db.from("boliger").select("prosjekt_id, kode, rom, areal, pris, sol, utsikt, balkong, prisforklaring").abortSignal(tidsfrist)
@@ -150,7 +150,6 @@ async function hentProsjektdata() {
       if (!prosjekt) continue; // prosjekter uten bilder og 3D-oppsett her kan ikke vises
       Object.assign(prosjekt, {
         navn: rad.navn, sted: rad.sted, bygg: rad.bygg,
-        beskrivelse: rad.beskrivelse ?? prosjekt.beskrivelse,
         frist: new Date(rad.frist) > new Date() ? formaterFrist(rad.frist) : prosjekt.frist, // en utløpt frist i databasen skal ikke skjule den nye
         koPlass: rad.ko_plass ?? prosjekt.koPlass
       });

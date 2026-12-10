@@ -49,9 +49,19 @@ try {
     await js(`window.nede = false; sendInn()`); await pause(600);
     sjekk(`${p}: innsending lagres`, await iDb() === "302!,403!" && await js("state.step === 6"), await iDb());
     await js(`bruker = null; byttBruker(null)`); await pause(600);
+    await js(`state.favorites = ["101"]; bruker = {id: "x"}; byttBruker("x")`); await pause(600);
+    sjekk(`${p}: en innsending kan ikke overskrives av nye valg`, await iDb() === "302!,403!" && await js("state.step === 6 && /alt sendt inn/.test(document.querySelector('#status').textContent)"), await iDb());
+    await js(`bruker = null; byttBruker(null)`); await pause(600);
     sjekk(`${p}: utlogging tømmer siden, men ikke databasen`, await js("state.favorites.length === 0 && !state.submitted") && await iDb() === "302!,403!", await iDb());
     await js(`bruker = {id: "x"}; byttBruker("x")`); await pause(600);
     sjekk(`${p}: kvitteringen er der etter ny innlogging`, await js("state.step === 6 && state.favorites.join() === '302,403'"), await js("[state.step, state.favorites]"));
+    await js(`visit(1); bruker = null; state = fresh(); rader.forEach(r => r.innsendt = null); state.favorites = ["201"]; bruker = {id: "x"}; byttBruker("x")`); await pause(600);
+    f = await js("state.favorites.join()");
+    sjekk(`${p}: nye valg før innlogging blir ikke borte`, f === "201,302,403" && await iDb() === f, [f, await iDb()]);
+    const for_ = await iDb();
+    await js(`window.nede = true; state.favorites = []; byttBruker("x")`); await pause(600);
+    await js(`window.nede = false; visit(3); state.active = "101"; state.favorites = ["101"]; lagreFavoritterIDb()`); await pause(600);
+    sjekk(`${p}: ingenting overskrives når hentingen feilet`, await iDb() === for_, await iDb());
   }
 } finally {
   await stopp();
