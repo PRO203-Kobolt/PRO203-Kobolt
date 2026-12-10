@@ -41,7 +41,7 @@ try {
       const spor = [];
       for (let n = 0; n < KLIKK; n++) {
         // Late som om noen er logget inn, så innsendingen kan prøves.
-        await js(`bruker = {email: "test"}`);
+        await js(`bruker = {email: "test"}; if (typeof kanLagreFavoritter === "function") window.kanLagreFavoritter = () => false; 0`);
         const handling = tilfeldig();
         if (handling < .06) { await js(`history.back()`); await pause(300); if (await js(`location.href === "about:blank"`)) await apne(`${BASE}boligvelger.html?prosjekt=${p}`); spor.push("tilbake"); }
         else if (handling < .09) { await js(`location.reload()`); await pause(700); spor.push("last på nytt"); }

@@ -30,8 +30,9 @@ supabase/       Databaseoppsett (tabeller, RLS og eksempeldata)
 ## Filer og backlog-elementer
 | Fil | Innhold | Backlog-element i Scrumwise |
 |---|---|---|
-| `js/prosjekter.js` | Eksempelprosjekter, boligdata og priser | (felles – avtal endringer) |
+| `js/prosjekter.js` | Henter prosjekter og boliger fra Supabase, med eksempeldataene som reserve uten nett | (felles – avtal endringer) |
 | `js/app.js` | Invitasjon, lagring av valg og navigasjon mellom stegene | (felles – avtal endringer) |
+| `js/favoritter.js` | Lagrer og henter favoritter, rangering og innsendt valg i Supabase for innloggede | Lagre og hente favoritter og rangering |
 | `index.html`, `js/prosjektoversikt.js`, `css/prosjekter.css` | Forside med prosjektkort | Prosjektoversikt |
 | `boligvelger.html`, `css/style.css` | Rammen, topptekst og bunntekst i boligvelgeren | (felles – avtal endringer) |
 | `js/map.js`, `css/map.css` | Filtre og boligliste | Bolig filtrering |
@@ -56,7 +57,7 @@ Prosjektet ligger i Supabase i EU-region. Oppsettet ligger i `supabase/`:
 |---|---|---|
 | `prosjekter` | Boligprosjektene | `id` (brukes i URL-en), `navn`, `etasjer`, `frist` |
 | `boliger` | Leilighetene, én rad per bolig | `prosjekt_id`, `kode` (f.eks. 5A), `etasje`, `plass`, `rom`, `areal`, `pris`, `markedspris`, `sol`, `balkong`, `status` |
-| `valg` | Kjøperens favoritter og rangering | `bruker_id`, `bolig_id`, `rangering` (1–3), `innsendt` (tom til valget er sendt inn) |
+| `valg` | Kjøperens favoritter og rangering | `bruker_id`, `bolig_id`, `prosjekt_id` (fylles ut av databasen), `rangering` (1–3, unik per bruker og prosjekt), `innsendt` (tom til valget er sendt inn) |
 
 En bolig hører til ett prosjekt. Et valg hører til én innlogget bruker og én bolig.
 Alle kan lese prosjekter og boliger. Kjøpere kan bare lese og endre sine egne valg.
