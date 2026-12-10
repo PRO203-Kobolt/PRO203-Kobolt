@@ -17,7 +17,8 @@ in vec2 p; out vec2 s; void main(){ s = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position 
   const FRAG = `#version 300 es
 precision highp float;
 in vec2 s; out vec4 ut;
-uniform sampler2D foto;
+uniform sampler2D foto, flokk;
+uniform float endret[28]; uniform float fly; // fly: hvor langt flokken er kommet, 0 til 1, under 0 når himmelen er tom
 uniform vec4 utsnitt;   // hvor i bildet skjermen begynner, og hvor mye av bildet som vises
 uniform float tid, kol[5], forhold, speil, vannlinje;
 uniform vec2 etasje, vegg;
@@ -25,11 +26,6 @@ float tall(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); ret
 float stoy(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(tall(i), tall(i+vec2(1,0)), f.x), mix(tall(i+vec2(0,1)), tall(i+vec2(1,1)), f.x), f.y); }
 float sky(vec2 p){ float v = 0., a = .5; for (int i=0;i<5;i++){ v += a*stoy(p); p = p*2.03+vec2(17.,9.); a *= .5; } return v; }
-// Hvor mye lyset i én bolig er endret nå: over 0 er slått på, under 0 er slått av. Hver bolig har sin egen rytme.
-float lysNaa(vec2 rute){
-  float t = tall(rute+3.1), fase = fract(tid/(26.+t*22.)+tall(rute+8.7));
-  return smoothstep(.45,.47,fase)*smoothstep(.97,.95,fase);
-}
 // Er boligen mørk i bildet? Ser på glasset tre steder.
 float mork(float k, float r){
   int i = int(k); float v = 0.;
@@ -42,40 +38,33 @@ vec3 vinduer(vec3 c, vec2 q){
   float k = q.x<kol[1]?0.:q.x<kol[2]?1.:q.x<kol[3]?2.:3., inne = fract(r);
   float glass = smoothstep(.2,.28,inne)*smoothstep(.86,.78,inne);
   float varm = smoothstep(.08,.3,c.r-c.b);
-  float paa = lysNaa(vec2(k, floor(r)));
+  float paa = endret[int(floor(r))*4+int(k)];
   float lum = dot(c, vec3(.3,.59,.11));
   vec3 slukket = vec3(lum)*vec3(.20,.29,.42);
-  c = mix(c, slukket, varm*glass*paa*.9*step(.45, tall(vec2(k, floor(r))+1.7)));
+  c = mix(c, slukket, varm*max(glass, smoothstep(.1,.16,inne)*smoothstep(.34,.48,lum))*paa*.9);
   // Et vindu som tennes, låner bildet av en bolig der lyset allerede er på.
   int ki = int(k); float fx = (q.x-kol[ki])/(kol[ki+1]-kol[ki]);
   bool en = tall(vec2(k, floor(r))+6.1) < .5; int fra = en ? 2 : 1; float rad = en ? 4. : 1.;
   vec3 tent = texture(foto, vec2(mix(kol[fra], kol[fra+1], fx), etasje.x+(rad+inne)*etasje.y)).rgb;
-  float tennes = paa*mork(k, floor(r))*step(tall(vec2(k, floor(r))+5.3), .6)*smoothstep(.09,.14,fx)*smoothstep(.95,.9,fx)*smoothstep(.1,.2,inne)*smoothstep(.98,.9,inne);
+  float tennes = paa*mork(k, floor(r))*smoothstep(.09,.14,fx)*smoothstep(.95,.9,fx)*smoothstep(.1,.2,inne)*smoothstep(.98,.9,inne);
   return mix(c, tent*(.8+.3*tall(vec2(k, floor(r))+2.2)), tennes);
 }
-float strek(vec2 p, vec2 a, vec2 b){ vec2 d = b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
-// En liten flokk fugler som flyr over himmelen og kommer tilbake etter en stund.
+// Fuglene er filmet, og filmen er hvit der det ikke er fugl. Utsnittet følger flokken over himmelen.
 float fugler(vec2 q){
-  float ut = 0., runde = floor(tid/34.), t = fract(tid/34.)*1.9;
-  for (int i=0;i<7;i++){
-    float f = float(i);
-    vec2 m = vec2(-.12+t-abs(f-3.)*.022-.01*tall(vec2(f,runde)), .50+.05*sin(runde*2.1)+(f-3.)*.014-.035*t+.004*sin(tid*.9+f));
-    vec2 d = (q-m)*vec2(forhold,1.)/(.0052+.0016*tall(vec2(f,2.)));
-    if (dot(d,d) > 9.) continue;
-    float slag = sin(tid*(6.5+tall(vec2(f,4.))*1.5)+f*2.)*.75, v = min(strek(d, vec2(0), vec2(-1.1,-.25-slag)), strek(d, vec2(0), vec2(1.1,-.25-slag)));
-    ut = max(ut, smoothstep(.26,.08,v));
-  }
-  return ut;
+  if (fly < 0.) return 1.;
+  vec2 p = (q-vec2(mix(-.17,.6,fly), forhold>1.?.455:.46))/vec2(.55,.55*forhold*216./1280.);
+  if (p.x<.002 || p.x>.998 || p.y<.01 || p.y>.99) return 1.;
+  return smoothstep(.1,.95,texture(flokk, p).r);
 }
 void main(){
   vec2 q = utsnitt.xy + s*utsnitt.zw;
   float ute = max(vegg.x-q.x, q.x-vegg.y)*forhold, bygg = smoothstep(.0015, 0., ute);
-  // Vannet: små bølger som blir større nærmest oss.
-  float aapent = smoothstep(.862,.9,q.x)*step(1.2,forhold)*smoothstep(.828,.85,q.y)*smoothstep(vannlinje+.02,vannlinje,q.y);
-  float vann = smoothstep(vannlinje, vannlinje+.018, q.y), dyp = clamp((q.y-vannlinje)/(1.-vannlinje),0.,1.);
-  float b = sin(q.y*(300.-130.*dyp)+tid*2.1+3.*stoy(vec2(q.x*14.,q.y*60.-tid*.5)))+.7*sin(q.y*170.-tid*1.4+q.x*30.);
-  q.x += (vann*mix(.0004,.0026,dyp)+aapent*.0012)*b/forhold;
-  q.y += vann*mix(.0003,.0016,dyp)*sin(q.x*60.*forhold+tid*1.2+q.y*200.);
+  // Vannet er blankt. Speilbildet beveger seg bare sakte og mykt, uten bølger.
+  float vann = smoothstep(vannlinje, vannlinje+.03, q.y), dyp = clamp((q.y-vannlinje)/(1.-vannlinje),0.,1.);
+  vec2 rolig = vec2(q.x*forhold*5., q.y*mix(95.,48.,dyp));
+  float b = stoy(rolig+vec2(tid*.16, -tid*.34))+stoy(rolig*vec2(1.7,1.4)+vec2(-tid*.12, tid*.22))-1.;
+  q.x += vann*mix(.0008,.0030,dyp)*b/forhold;
+  q.y += vann*mix(.0002,.0010,dyp)*(stoy(rolig*.6+vec2(-tid*.14, tid*.1))-.5);
   // Trærne svaier mest i toppen. Bygget står stille.
   float tre = smoothstep(.835,.68,q.y)*smoothstep(.6,.66,q.y)*smoothstep(.004,.05,ute);
   q.x += tre*(.0022*sin(tid*.9+q.x*9.)+.0009*sin(tid*2.3+q.x*31.+q.y*20.))/forhold;
@@ -94,12 +83,12 @@ void main(){
   float dis = sky(vec2(h.x*2.4-tid*.035, h.y*9.+tid*.01));
   dis = smoothstep(.35,.8,dis)*smoothstep(.68,.755,q.y)*smoothstep(.835,.78,q.y)*(1.-bygg)*smoothstep(.16,.34,lum);
   c = mix(c, vec3(.74,.80,.88), dis*.42);
-  c = mix(c, vec3(.13,.17,.24), fugler(q)*fri*.85);
+  c *= mix(1., mix(.3, 1., fugler(q)), fri);
   // Lyktene langs kaien og glimt i vannet.
   float lampe = smoothstep(.3,.6,c.r-c.b)*smoothstep(.835,.845,q.y)*(1.-vann);
   c *= 1.+lampe*.22*sin(tid*3.1+q.x*80.+.8*sin(tid*7.3+q.x*50.));
-  float glimt = pow(stoy(vec2(h.x*150., q.y*520.-tid*1.6)+tid*.35),9.)*vann*smoothstep(.35,.7,lum);
-  c += glimt*vec3(1.,.82,.66)*.4;
+  // Et svakt skjær som glir over vannet.
+  c *= 1.+vann*.07*(sky(vec2(h.x*1.6-tid*.05, h.y*13.+tid*.05))-.47);
   c += (tall(gl_FragCoord.xy+fract(tid))-.5)/200.;
   ut = vec4(c,1.);
 }`;
@@ -126,6 +115,11 @@ void main(){
     const sted = gl.getAttribLocation(p, "p");
     gl.enableVertexAttribArray(sted);
     gl.vertexAttribPointer(sted, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const navn of ["WRAP_S", "WRAP_T", "MIN_FILTER", "MAG_FILTER"]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + navn], navn.startsWith("WRAP") ? gl.CLAMP_TO_EDGE : gl.LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(gl.getUniformLocation(p, "flokk"), 1);
     u = navn => gl.getUniformLocation(p, navn);
   }
   // Mobil og PC har hvert sitt bilde. Vi bruker det nettleseren har valgt.
@@ -151,6 +145,41 @@ void main(){
     lerret.height = Math.round(h * tetthet);
     gl.viewport(0, 0, lerret.width, lerret.height);
   }
+  // Lysene i vinduene: ett skifter om gangen, rolig, og aldri mer enn tre er endret samtidig.
+  const endret = new Float32Array(28), tente = [];
+  let nesteLys = 2;
+  function lysNaa(dt) {
+    nesteLys -= dt;
+    if (nesteLys <= 0) {
+      nesteLys = 6 + Math.random() * 4;
+      if (tente.length < 3 && (tente.length === 0 || Math.random() < .6)) {
+        const ledige = [...endret.keys()].filter(nr => endret[nr] === 0);
+        tente.push(ledige[Math.floor(Math.random() * ledige.length)]);
+      } else tente.shift();
+    }
+    for (let nr = 0; nr < 28; nr++) endret[nr] = Math.max(0, Math.min(1, endret[nr] + (tente.includes(nr) ? dt : -dt) / 3));
+    return endret;
+  }
+  // Fugleflokken flyr forbi en gang iblant.
+  const FART = .6, flokk = document.createElement("video");
+  let nesteFlokk = 3, flyr = false;
+  Object.assign(flokk, {muted: true, playsInline: true, preload: "auto", src: "assets/forside/fugler.mp4"});
+  flokk.addEventListener("ended", () => { flyr = false; nesteFlokk = 25; });
+  function flokkNaa(dt) {
+    if (!flyr) {
+      nesteFlokk -= dt;
+      if (nesteFlokk > 0 || flokk.readyState < 3) return -1;
+      flyr = true;
+      flokk.currentTime = 0;
+      flokk.playbackRate = FART;
+      flokk.play().catch(() => { flyr = false; nesteFlokk = 60; });
+    }
+    if (flokk.readyState < 2 || !flokk.currentTime) return -1;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flokk);
+    gl.activeTexture(gl.TEXTURE0);
+    return flokk.currentTime / flokk.duration;
+  }
   function tegn(naa) {
     ramme = 0;
     const dt = Math.min(.05, (naa - forrige) / 1000);
@@ -161,11 +190,14 @@ void main(){
     const bredde = Math.min(1, skjerm / oppsett.forhold) / zoom, hoyde = Math.min(1, oppsett.forhold / skjerm) / zoom;
     gl.uniform4f(u("utsnitt"), .5 - bredde / 2, 1 - hoyde, bredde, hoyde);
     gl.uniform1f(u("tid"), tid);
+    gl.uniform1fv(u("endret"), lysNaa(dt));
+    gl.uniform1f(u("fly"), flokkNaa(dt));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     lerret.classList.add("vis");
     start();
   }
   function start() {
+    if (flyr) { if (synlig && !stoppet && !document.hidden) flokk.play().catch(() => {}); else flokk.pause(); }
     if (!ramme && klar && synlig && !stoppet && !document.hidden) ramme = requestAnimationFrame(tegn);
   }
 
