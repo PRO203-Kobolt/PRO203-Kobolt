@@ -145,17 +145,19 @@ void main(){
     lerret.height = Math.round(h * tetthet);
     gl.viewport(0, 0, lerret.width, lerret.height);
   }
-  // Lysene i vinduene: ett skifter om gangen, rolig, og aldri mer enn tre er endret samtidig.
+  // Lysene i vinduene: to skifter om gangen, rolig, og aldri mer enn seks er endret samtidig.
   const endret = new Float32Array(28), tente = [];
   let nesteLys = 2;
   function lysNaa(dt) {
     nesteLys -= dt;
     if (nesteLys <= 0) {
       nesteLys = 6 + Math.random() * 4;
-      if (tente.length < 3 && (tente.length === 0 || Math.random() < .6)) {
-        const ledige = [...endret.keys()].filter(nr => endret[nr] === 0);
+      const flere = tente.length === 0 || (tente.length < 6 && Math.random() < .6);
+      for (let i = 0; i < 2; i++) {
+        if (!flere) { tente.shift(); continue; }
+        const ledige = [...endret.keys()].filter(nr => endret[nr] === 0 && !tente.includes(nr));
         tente.push(ledige[Math.floor(Math.random() * ledige.length)]);
-      } else tente.shift();
+      }
     }
     for (let nr = 0; nr < 28; nr++) endret[nr] = Math.max(0, Math.min(1, endret[nr] + (tente.includes(nr) ? dt : -dt) / 3));
     return endret;
