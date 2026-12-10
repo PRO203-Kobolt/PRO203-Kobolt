@@ -151,7 +151,7 @@ async function hentProsjektdata() {
       Object.assign(prosjekt, {
         navn: rad.navn, sted: rad.sted, bygg: rad.bygg,
         beskrivelse: rad.beskrivelse ?? prosjekt.beskrivelse,
-        frist: formaterFrist(rad.frist),
+        frist: new Date(rad.frist) > new Date() ? formaterFrist(rad.frist) : prosjekt.frist, // en utløpt frist i databasen skal ikke skjule den nye
         koPlass: rad.ko_plass ?? prosjekt.koPlass
       });
     }
