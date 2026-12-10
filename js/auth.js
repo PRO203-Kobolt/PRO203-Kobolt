@@ -25,8 +25,7 @@ function tegnInnlogging() {
   }
 }
 
-// «etterpaa» kjøres når innloggingen er i orden, så man slipper å trykke en gang til.
-function visInnlogging(melding = "", etterpaa = null) {
+function visInnlogging(melding = "") {
   if (document.querySelector(".login-dialog")) return;
   const dialog = document.createElement("dialog");
   dialog.className = "reset-dialog login-dialog";
@@ -70,7 +69,6 @@ function visInnlogging(melding = "", etterpaa = null) {
       return;
     }
     dialog.close();
-    etterpaa?.();
     notify("Du er logget inn.");
   });
 

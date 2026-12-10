@@ -54,7 +54,12 @@ try {
             if (e.type === "range") { e.value = 8 + ${tilfeldig()} * 12; e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})); return {navn: "tid"}; }
             const topp = document.elementFromPoint(x, y);
             return {navn, x, y, dekket: topp && !e.contains(topp) && !topp.contains(e) ? topp.className?.baseVal ?? (topp.className || topp.tagName) : ""}; })()`);
-          if (!m) { meld(`${navn}, ${p}: ingenting å trykke på`, spor.slice(-6).join(" > ")); break; }
+          if (!m) {
+            // «Tilbake» kan ha ført helt ut av siden. Da begynner vi på nytt.
+            const her = await js("location.href");
+            if (!her.includes("boligvelger.html")) { await apne(`${BASE}boligvelger.html?prosjekt=${p}`); continue; }
+            meld(`${navn}, ${p}: ingenting å trykke på, ${her}`, spor.slice(-6).join(" > ")); break;
+          }
           spor.push(m.navn);
           if (m.x !== undefined) { await mus("mouseMoved", m.x, m.y); await mus("mousePressed", m.x, m.y); await mus("mouseReleased", m.x, m.y); }
         }
