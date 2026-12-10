@@ -63,11 +63,11 @@ void main(){
   float vann = smoothstep(vannlinje, vannlinje+.03, q.y), dyp = clamp((q.y-vannlinje)/(1.-vannlinje),0.,1.);
   vec2 rolig = vec2(q.x*forhold*5., q.y*mix(95.,48.,dyp));
   float b = stoy(rolig+vec2(tid*.16, -tid*.34))+stoy(rolig*vec2(1.7,1.4)+vec2(-tid*.12, tid*.22))-1.;
-  q.x += vann*mix(.0008,.0030,dyp)*b/forhold;
-  q.y += vann*mix(.0002,.0010,dyp)*(stoy(rolig*.6+vec2(-tid*.14, tid*.1))-.5);
+  q.x += vann*mix(.00092,.00345,dyp)*b/forhold;
+  q.y += vann*mix(.00023,.00115,dyp)*(stoy(rolig*.6+vec2(-tid*.14, tid*.1))-.5);
   // Trærne svaier mest i toppen. Bygget står stille.
   float tre = smoothstep(.835,.68,q.y)*smoothstep(.6,.66,q.y)*smoothstep(.004,.05,ute);
-  q.x += tre*(.0022*sin(tid*.9+q.x*9.)+.0009*sin(tid*2.3+q.x*31.+q.y*20.))/forhold;
+  q.x += tre*(.00264*sin(tid*.9+q.x*9.)+.00108*sin(tid*2.3+q.x*31.+q.y*20.))/forhold;
   q = clamp(q, .0005, .9995);
   vec3 c = texture(foto, q).rgb;
   // Lys som slås av og på, også i speilbildet.
@@ -145,28 +145,49 @@ void main(){
     lerret.height = Math.round(h * tetthet);
     gl.viewport(0, 0, lerret.width, lerret.height);
   }
-  // Lysene i vinduene: to skifter om gangen, rolig, og aldri mer enn seks er endret samtidig.
-  const endret = new Float32Array(28), tente = [];
-  let nesteLys = 2;
+  // Lysene i vinduene: fire skifter rundt hvert fjerde sekund, og aldri mer enn tolv er endret samtidig.
+  // Hver runde har et nytt mønster, og hvert lys får sin egen forsinkelse og fart.
+  const endret = new Float32Array(28), lysene = Array.from(endret, () => ({paa: false, vent: 0, fart: 1, hvil: 0}));
+  const MONSTRE = [
+    () => Math.random(), // spredt
+    (nr, fra) => Math.abs(Math.floor(nr / 4) - Math.floor(fra / 4)), // samme etasje
+    (nr, fra) => Math.abs(nr % 4 - fra % 4), // rett over og under hverandre
+    (nr, fra) => Math.abs(Math.floor(nr / 4) - Math.floor(fra / 4) - (nr % 4 - fra % 4)) // på skrå
+  ];
+  let nesteLys = 1.5, monster = 0;
+  const tilfeldig = (fra, til) => fra + Math.random() * (til - fra);
+  function nyRunde() {
+    nesteLys = tilfeldig(3.5, 4.5);
+    monster = (monster + 1 + Math.floor(Math.random() * 3)) % 4; // aldri samme mønster to ganger på rad
+    const tente = [], ledige = [];
+    let opptatt = 0;
+    lysene.forEach((lys, nr) => {
+      lys.hvil--;
+      if (lys.paa) tente.push(nr);
+      if (lys.paa || endret[nr] > 0) opptatt++;
+      else if (lys.hvil <= 0) ledige.push(nr);
+    });
+    const plass = Math.min(4, 12 - opptatt), avMinst = 4 - plass, avMest = Math.min(4, tente.length);
+    const av = avMinst + Math.floor(Math.random() * (Math.max(avMinst, avMest - (tente.length < 5 ? 1 : 0)) - avMinst + 1));
+    const fra = ledige[Math.floor(Math.random() * ledige.length)];
+    const stokk = (liste, hvor) => liste.map(nr => [hvor(nr, fra) + Math.random() * .4, nr]).sort((a, b) => a[0] - b[0]).map(par => par[1]);
+    const valgte = [...stokk(tente, MONSTRE[0]).slice(0, av), ...stokk(ledige, MONSTRE[monster]).slice(0, 4 - av)];
+    for (const nr of valgte) lysene[nr] = {paa: !lysene[nr].paa, vent: tilfeldig(0, 1), fart: 1 / tilfeldig(1.3, 2.4), hvil: 3};
+  }
   function lysNaa(dt) {
     nesteLys -= dt;
-    if (nesteLys <= 0) {
-      nesteLys = 6 + Math.random() * 4;
-      const flere = tente.length === 0 || (tente.length < 6 && Math.random() < .6);
-      for (let i = 0; i < 2; i++) {
-        if (!flere) { tente.shift(); continue; }
-        const ledige = [...endret.keys()].filter(nr => endret[nr] === 0 && !tente.includes(nr));
-        tente.push(ledige[Math.floor(Math.random() * ledige.length)]);
-      }
-    }
-    for (let nr = 0; nr < 28; nr++) endret[nr] = Math.max(0, Math.min(1, endret[nr] + (tente.includes(nr) ? dt : -dt) / 3));
+    if (nesteLys <= 0) nyRunde();
+    lysene.forEach((lys, nr) => {
+      lys.vent -= dt;
+      if (lys.vent <= 0) endret[nr] = Math.max(0, Math.min(1, endret[nr] + (lys.paa ? dt : -dt) * lys.fart));
+    });
     return endret;
   }
   // Fugleflokken flyr forbi en gang iblant.
   const FART = .6, flokk = document.createElement("video");
   let nesteFlokk = 3, flyr = false;
   Object.assign(flokk, {muted: true, playsInline: true, preload: "auto", src: "assets/forside/fugler.mp4"});
-  flokk.addEventListener("ended", () => { flyr = false; nesteFlokk = 25; });
+  flokk.addEventListener("ended", () => { flyr = false; nesteFlokk = 12; });
   function flokkNaa(dt) {
     if (!flyr) {
       nesteFlokk -= dt;
