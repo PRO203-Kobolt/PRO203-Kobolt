@@ -14,7 +14,7 @@ const PROSJEKTER = [
     },
     bilde: "assets/fjordtunet-ny.webp", bildeAlt: "Leiligheter med verandaer i tre ved fjorden i kveldslys",
     beskrivelse: "Leiligheter ved fjorden der alle har egen veranda.",
-    frist: "27. nov. kl. 12.00", koPlass: 12
+    frist: "14. des. kl. 12.00", koPlass: 12
   },
   {
     id: "parkhagen", navn: "Parkhagen", sted: "Lillestrøm", bygg: "Hagehuset", etasjer: 4,
@@ -26,7 +26,7 @@ const PROSJEKTER = [
     },
     bilde: "assets/parkhagen-ny.webp", bildeAlt: "Leiligheter i tre med dype verandaer i en hage med bjørketrær",
     beskrivelse: "Fire etasjer med trehusbebyggelse rundt en felles hage.",
-    frist: "4. des. kl. 14.00", koPlass: 6,
+    frist: "13. des. kl. 14.00", koPlass: 6,
     oppgang: "P", etasjetillegg: 65000,
     // Rom, areal i m², pris i første etasje, solforhold og utsikt for hver plass på kartet.
     plan: [
@@ -56,6 +56,10 @@ const PROSJEKTER = [
     ]
   }
 ].map(prosjekt => ({...prosjekt, antallBoliger: prosjekt.etasjer * 4}));
+
+// Prosjektet som er valgt i adressen.
+const prosjektId = new URLSearchParams(location.search).get("prosjekt") ?? "fjordtunet";
+const prosjekt = PROSJEKTER.find(p => p.id === prosjektId) || PROSJEKTER[0];
 
 const specialUnits = {
   "701": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene lenger ned."],

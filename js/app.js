@@ -1,12 +1,10 @@
 "use strict";
 
-const prosjektId = new URLSearchParams(location.search).get("prosjekt") ?? "fjordtunet";
-const prosjekt = PROSJEKTER.find(p => p.id === prosjektId) || PROSJEKTER[0];
 const apartments = lagBoliger(prosjekt);
 const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
 const money = value => currency.format(value) + " kr";
-const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Kveldssol"})[value];
+const sunName = value => ({morning:"Morgensol",day:"Sol midt på dagen",evening:"Ettermiddagssol"})[value];
 const labels = [prosjekt.samletForside ? "Velg bolig" : "Invitasjon", "Bygningskart", "Sol og utsikt", "Sammenlign", "Rangering", "Kvittering"];
 const fresh = () => ({step:1, visited:[1], active:null, hour:14, filters:emptyFilters(), favorites:[], submitted:false});
 const storeKey = `kobolt-${prosjekt.id}-test-v1`;
@@ -42,11 +40,18 @@ const paths = {
   message:"M20 15a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2Z"
 };
 function icon(name) { return `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name] || paths.list}"/></svg>`; }
+// Den forklarende setningen for en bolig som trygg HTML, eller "" hvis den mangler.
+// Teksten kommer fra databasen, så den escapes før den settes inn i siden.
+function boligforklaring(bolig, klasse) {
+  const tekst = String(bolig?.reason ?? "").trim();
+  if (!tekst) return "";
+  return `<p class="${klasse}">${trygg(tekst)}</p>`;
+}
 function btn(label, action, secondary = false) { return `<button type="button" class="btn${secondary ? " secondary" : ""}" data-action="${action}">${label}</button>`; }
 function favoriteActions() {
   const [first, second] = state.favorites;
   if (!first) return "";
-  if (!second) return btn("Gå videre med bolig " + first, "rank");
+  if (!second) return btn("Gå videre med bolig " + trygg(first), "rank");
   return btn("Sammenlign favoritter", "compare", true) + btn("Ranger favorittene", "rank");
 }
 function stepLabel(step) {
@@ -66,20 +71,20 @@ function titles() {
 function invite() {
   return `<section class="invite" aria-labelledby="project-title">
     <header class="invite-header">
-      <div><p class="eyebrow">Boligvalg · ${prosjekt.bygg}</p><h1 id="project-title">${prosjekt.navn}</h1></div>
-      <p class="project-facts">${apartments.length} leiligheter · ${prosjekt.etasjer} etasjer</p>
+      <div><p class="eyebrow">Boligvalg · ${trygg(prosjekt.bygg)}</p><h1 id="project-title">${trygg(prosjekt.navn)}</h1></div>
+      <p class="project-facts">${apartments.length} leiligheter · ${trygg(prosjekt.etasjer)} etasjer</p>
     </header>
     <div class="invite-cover">
       <figure class="invite-visual">
-        <img src="${prosjekt.bilde}" alt="${prosjekt.bildeAlt}">
+        <img src="${trygg(prosjekt.bilde)}" alt="${trygg(prosjekt.bildeAlt)}">
         <figcaption>Prosjektillustrasjon</figcaption>
       </figure>
       <div class="sms">
         <div><p class="sms-from">${icon("message")} SMS fra EIER</p>
           <h2>Du kan nå velge bolig.</h2>
-          <p class="sms-message">Du har meldt interesse for ${prosjekt.navn}. Se leilighetene og velg den eller de du helst vil ha.</p>
+          <p class="sms-message">Du har meldt interesse for ${trygg(prosjekt.navn)}. Se leilighetene og velg den eller de du helst vil ha.</p>
         </div>
-        <div><p class="sms-due"><span>Svarfrist</span><strong>${prosjekt.frist}</strong></p>
+        <div><p class="sms-due"><span>Svarfrist</span><strong>${trygg(prosjekt.frist)}</strong></p>
           ${btn("Åpne boligvelgeren " + icon("arrow"), "map")}
         </div>
       </div>
@@ -110,7 +115,6 @@ function afterCompare() {
 function draw() {
   const view = document.querySelector("#sun-view");
   if (view) drawApartmentView(view, lookup(state.active), state.hour);
-  document.querySelectorAll("canvas.apt-preview").forEach(c => drawApartmentView(c, lookup(c.dataset.id), 18));
 }
 function render() {
   document.title = `${stepLabel(state.step)} · ${prosjekt.navn} · EIER`;
@@ -134,7 +138,7 @@ function render() {
   else {
     const [title, intro] = titles();
     const screens = {2:renderMap, 3:renderDetail, 4:renderCompare, 5:renderReview, 6:renderReceipt};
-    main.innerHTML = `<div class="page-heading"><p class="eyebrow">${prosjekt.navn} · ${prosjekt.bygg}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
+    main.innerHTML = `<div class="page-heading"><p class="eyebrow">${trygg(prosjekt.navn)} · ${trygg(prosjekt.bygg)}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
   }
   if (state.step === 2) renderBuildingMap(document.querySelector("#building-map"), apartments, matches().map(a => a.id), openUnit);
   if ((state.step === 3 && !inne) || state.step === 4) requestAnimationFrame(draw);
@@ -187,11 +191,14 @@ function refreshControl(selector) {
   document.querySelector(selector)?.focus({preventScroll:true});
   save();
 }
-function reorder(id, dest) {
+function reorder(id, dest, retning) {
   const src = state.favorites.indexOf(id);
   if (state.submitted || src < 0 || src === dest || dest < 0 || dest >= state.favorites.length) return;
   state.favorites.splice(src,1);state.favorites.splice(dest,0,id);
-  refreshControl(`[data-rank-id="${id}"] button:not(:disabled)`);
+  // Fokus blir på den samme pilen, så man kan trykke flere ganger. Er boligen øverst eller nederst, går det til den andre pilen.
+  const rad = `[data-rank-id="${CSS.escape(id)}"]`;
+  refreshControl(`${rad} button:not(:disabled)`);
+  if (retning) document.querySelector(`${rad} [data-action="${retning}"]:not(:disabled)`)?.focus({preventScroll:true});
   notify(`Bolig ${id} er nå valg nummer ${dest + 1}.`);
 }
 function askReset() {
@@ -230,14 +237,14 @@ document.addEventListener("click", event => {
         visit(afterCompare(), true);
       } else {
         const focusId = state.step === 4 ? state.favorites[Math.min(i, state.favorites.length - 1)] : id;
-        refreshControl(`[data-action="favorite"][data-id="${focusId}"]`);
+        refreshControl(`[data-action="favorite"][data-id="${CSS.escape(focusId)}"]`);
       }
       notify(`Bolig ${id} ${i >= 0 ? "er fjernet fra" : "er lagt til i"} favoritter.`); break;
     }
     case "set-hour": updateHour(b.dataset.hour); break;
     case "compare": visit(4); break;
     case "rank": visit(5); break;
-    case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1)); break;
+    case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1),action); break;
     case "submit":
       if (!bruker) { visInnlogging("Du må logge inn for å sende inn boligvalget."); break; }
       if (state.step === 5 && state.favorites.length) {

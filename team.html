@@ -2,8 +2,11 @@
 <html lang="nb">
 <head>
   <meta charset="utf-8">
+  <!-- Nettleseren kjører bare kode fra oss selv. Stopper XSS hvis noe likevel slipper inn. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kobolts kjøreplan og testark</title>
+  <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+  <title>Brukertest runde 2 · Kobolt</title>
   <style>
     @font-face { font-family:"DM Sans"; src:url("assets/DM-Sans.ttf") format("truetype"); font-weight:100 1000; font-display:swap; }
     :root { color-scheme:light; --paper:#f7f6f2; --ink:#192e39; --muted:#52636a; --line:#cbd1ce; --tint:#e6ebe7; --navy:#183343; }
@@ -26,7 +29,7 @@
     table { background:white; border-collapse:collapse; width:100%; margin:12px 0; }
     th,td { border-bottom:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; }
     thead th { font-size:.88rem; color:white; background:var(--navy); }
-    tbody th { width:7.3em; white-space:nowrap; } .roles tbody th { width:4.3em; }
+    tbody th { width:8.6em; } .roles tbody th { width:9em; }
     #testark { margin-top:48px; padding-top:2px; border-top:2px solid var(--navy); }
     blockquote { margin:12px 0; padding:13px 19px; border-left:4px solid var(--navy); background:var(--tint); font-size:1.12rem; line-height:1.55; }
     .score { table-layout:fixed; } .score col:first-child { width:9%; } .score col.code { width:14%; }
@@ -34,10 +37,11 @@
     .score select,.score textarea { width:100%; background:white; font:inherit; color:var(--ink); border:1px solid #acb8b9; border-radius:2px; padding:5px; }
     .score textarea { min-height:46px; resize:vertical; display:block; }
     .print-value { display:none; }
+    .test-dato input { font:inherit; color:var(--ink); padding:5px 8px; border:1px solid #acb8b9; border-radius:2px; background:white; }
     .fine { color:var(--muted); font-size:.91rem; }
     @media (max-width:600px) {
       main { width:calc(100% - 28px); }
-      td,th { padding:7px 5px; } .schedule tbody th { width:5.4em; white-space:normal; }
+      td,th { padding:7px 5px; } .schedule tbody th,.roles tbody th { width:6em; }
       .score col:first-child { width:12%; } .score col.code { width:15%; }
       .score thead th { font-size:.74rem; overflow-wrap:anywhere; }
       .score td { padding:7px 2px; } .score select { padding:4px 0; }
@@ -63,112 +67,86 @@
 <body>
 <main>
   <nav aria-label="Teamverktøy">
-    <a class="launch" href="boligvelger.html?prosjekt=fjordtunet">Åpne boligvelgeren for Fjordtunet</a>
+    <a class="launch" href="index.html">Åpne boligvelgeren</a>
     <div class="actions"><a href="#testark">Til testarket</a><button type="button" id="print">Skriv ut</button></div>
   </nav>
   <section aria-labelledby="plan-title">
-    <h1 id="plan-title">Kjøreplan for Kobolt</h1>
-    <p class="intro">Onsdag 25. november skal dere gjøre «Se sola før du signerer» klar til fem individuelle brukertester. En kjøper skal kunne åpne invitasjonen, velge blant boligene og forklare kvitteringen med egne ord.</p>
-    <h2>Onsdagens gjennomkjøring</h2>
-    <p>Bruk øvelsen med tre favoritter til de seks storyboardrutene og skjermbildene til figur 11. Med to eller tre favoritter kan kjøperen også gå rett til rangeringen.</p>
+    <h1 id="plan-title">Brukertest runde 2</h1>
+    <p class="intro">Sprint 2, 7.–11. desember 2026. Vi tester den kodede løsningen på fem førstegangskjøpere for å se om forbedringene virker. Kjøperen skal finne en bolig, sende inn valget og forklare kvitteringen med egne ord.</p>
+
+    <h2>Dette vil vi finne ut</h2>
+    <p>I runde 1 testet vi sju personer mellom 20 og 26 år. Nå vil vi ha fem, helst 25–40 år. Målet er at minst fire av fem forstår fordelingen og kvitteringen.</p>
     <table class="schedule">
-      <thead><tr><th scope="col">Varighet</th><th scope="col">Arbeid</th><th scope="col">Klar når</th></tr></thead>
+      <thead><tr><th scope="col">Tema</th><th scope="col">Runde 1</th><th scope="col">Mål i runde 2</th></tr></thead>
       <tbody>
-        <tr><th scope="row">15 min</th><td>Les de tre sprintspørsmålene på s. 8 i Dok1 sammen. Velg hvem som syr sammen flyten og hvem som leder piloten.</td><td>Alle vet hvilken handling deres rute må støtte.</td></tr>
-        <tr><th scope="row">35 min</th><td>Prøv hver rute i prototypen. Sammenlign bolig-ID, etasje, pris og solforhold på tvers av skjermene.</td><td>Den samme boligen kan gjenkjennes hele veien.</td></tr>
-        <tr><th scope="row">20 min</th><td>Kjør alle seks rutene i ett strekk. Bytt førstevalg like før innsending. Prøv på telefon og PC.</td><td>Kvitteringen gjengir den endrede rekkefølgen.</td></tr>
-        <tr><th scope="row">20 min</th><td>La én person prøve torsdagens scenario. Intervjueren venter med oppfølgingsspørsmål til personen har prøvd selv.</td><td>Dere ser hvor piloten stopper og hører hvordan utfallet blir tolket.</td></tr>
-        <tr><th scope="row">20 min</th><td>Rett det viktigste stoppunktet, prøv den endrede delen på nytt og velg samme versjon til alle fem.</td><td>Testlenke, skjermbilder og én begrunnet beslutning er klare.</td></tr>
+        <tr><th scope="row">Sol og utsikt</th><td>6 av 7 brukte solslideren uten hjelp.</td><td>Bruker sol og utsikt når de velger mellom to boliger.</td></tr>
+        <tr><th scope="row">Fordeling</th><td>5 av 7 forsto den. Én trodde hen fikk førstevalget.</td><td>Minst 4 av 5 forklarer den riktig.</td></tr>
+        <tr><th scope="row">Kvittering</th><td>4 av 7 syntes rutene var vanskelige. Bare 1 av 7 følte seg trygg.</td><td>Minst 4 av 5 tolker den riktig.</td></tr>
       </tbody>
     </table>
-    <h3>Sjekk hver storyboardrute</h3>
-    <p>Initialene følger skissene. Avtal arbeidsfordelingen selv. Den sjuende personen kan knytte skjermene sammen og kontrollere hele reisen.</p>
+
+    <h2>Før vi tester</h2>
+    <ol>
+      <li>Den nye forklaringen av fordelingen og den nye sjansevisningen må være ute på nettsiden. Ellers tester vi det samme som sist.</li>
+      <li>Gå gjennom hele flyten én gang på PC og én gang på mobil. Bruk samme versjon til alle fem.</li>
+      <li>Ha en testkonto klar. Kjøperen må logge inn for å sende inn. Intervjueren logger inn på forhånd, så testpersonen ikke trenger å oppgi e-post.</li>
+      <li>Avtal hvem som intervjuer og hvem som noterer.</li>
+    </ol>
+
+    <h3>Sjekk at flyten virker</h3>
     <table class="roles">
-      <thead><tr><th scope="col">Rute</th><th scope="col">Hva skal fungere?</th></tr></thead>
+      <thead><tr><th scope="col">Steg</th><th scope="col">Hva skal fungere?</th></tr></thead>
       <tbody>
-        <tr><th scope="row">1 · TM</th><td>Les SMS-en, finn fristen og åpne prosjektet.</td></tr>
-        <tr><th scope="row">2 · AM</th><td>Finn bolig 203 i andre etasje, tredje fra venstre. Bruk filtrene og sjekk at kartet og listen viser de samme boligene.</td></tr>
-        <tr><th scope="row">3 · SD</th><td>Flytt tiden fra morgen til kveld. Se forskjell på sol og utsikt fra to ulike boliger.</td></tr>
-        <tr><th scope="row">4 · HM</th><td>Velg tre favoritter. Sammenlign pris, etasje og solforhold.</td></tr>
-        <tr><th scope="row">5 · FJ</th><td>Les om ansiennitet. Flytt andrevalget øverst og kontroller listen.</td></tr>
-        <tr><th scope="row">6 · JH</th><td>Send inn og finn den valgte rekkefølgen igjen. Forklar hva køplassen betyr for en mulig tildeling.</td></tr>
+        <tr><th scope="row">Forside</th><td>De tre prosjektene vises. «Velg bolig» åpner riktig prosjekt med riktig frist.</td></tr>
+        <tr><th scope="row">1 · Velg bolig</th><td>Pek eller trykk på en veranda. Filtrene viser bare boliger som passer.</td></tr>
+        <tr><th scope="row">2 · Sol og utsikt</th><td>Gå inn i boligen. Flytt tiden fra morgen til kveld og se at lyset endrer seg.</td></tr>
+        <tr><th scope="row">3 · Sammenlign</th><td>Lagre to eller tre favoritter. Pris, etasje og sol stemmer. Med én favoritt hopper flyten over dette.</td></tr>
+        <tr><th scope="row">4 · Rangering</th><td>Dra andrevalget øverst, med mus og med finger. Logg inn og send inn.</td></tr>
+        <tr><th scope="row">5 · Kvittering</th><td>Viser den nye rekkefølgen.</td></tr>
       </tbody>
     </table>
-    <p class="fine">Boligene, prisene, solforholdene, køen og fristen er eksempeldata. Innsendingen simuleres lokalt. Fortell deltakeren at dette er en prototype.</p>
+    <p class="fine">Boligene, prisene, køen og fristene er eksempeldata, og innsendingen er simulert. Boligturen viser den samme toromsleiligheten for alle boligene i et prosjekt. Si fra til deltakeren at dette er en prototype.</p>
   </section>
   <section id="testark" aria-labelledby="test-title">
-    <h2 id="test-title">Testark for torsdag 26. november</h2>
-    <p>Test én person av gangen. La én intervjue og én notere. Bruk omtrent 15 minutter per deltaker. Start på SMS-en med et tomt valg hver gang.</p>
-    <h3>Hovedøvelse med tre favoritter</h3>
-    <blockquote>Du kan bruke inntil fem millioner og liker å spise ute på balkongen etter jobb. Nå får du en melding fra EIER. Finn tre boliger du kunne bodd i, sammenlign dem og sett dem i den rekkefølgen du ønsker. Tenk gjerne høyt underveis.</blockquote>
-    <h3>Tre hypoteser å undersøke</h3>
+    <h2 id="test-title">Testark</h2>
+    <p class="test-dato"><label>Dato <input type="date" id="testdato"></label></p>
+    <p>Test én person av gangen, omtrent 15 minutter. Én intervjuer og én noterer. Start på nytt fra forsiden hver gang: trykk «Start på nytt» eller åpne en ny fane.</p>
+
+    <h3>Si dette først</h3>
+    <blockquote>Takk for at du blir med. Det er nettsiden vi tester, ikke deg, så du kan ikke gjøre noe feil. Tenk gjerne høyt. Vi noterer det du gjør og sier, men ikke navnet ditt. Du kan stoppe når du vil.</blockquote>
+
+    <h3>Oppgaven</h3>
+    <blockquote>Du har meldt interesse for en ny bolig i Fjordtunet, og nå har salget åpnet. Du kan bruke inntil fem millioner og liker å sitte ute i kveldssola etter jobb. Finn to eller tre boliger du kunne bodd i, sett dem i den rekkefølgen du vil ha dem, og send inn.</blockquote>
+    <p>Ikke hjelp med en gang. Spør heller «Hva ville du gjort nå?». Står de fast i rundt ett minutt, hjelper du og noterer H.</p>
+
+    <h3>Spørsmål underveis</h3>
     <ol>
-      <li><strong>Sol og utsikt.</strong> Kjøperen kan velge mellom to leiligheter ut fra synlige forskjeller. Spør «Hva gjorde at du foretrakk den ene etter jobb?»</li>
-      <li><strong>Fordeling.</strong> Kjøperen forstår hvordan ansiennitet påvirker tildelingen. Spør «En annen kjøper med lengre ansiennitet har samme førstevalg. Hva tror du skjer?»</li>
-      <li><strong>Rangering.</strong> Kjøperen kan endre rekkefølgen og kjenne igjen innsendingen. Be dem flytte andrevalget øverst før innsending. Spør ved kvitteringen «Hva sendte du inn? Hva forventer du å få vite senere?»</li>
+      <li><strong>Sol og utsikt, inne i en bolig:</strong> «Hva gjorde at du likte denne bedre enn den andre?»</li>
+      <li><strong>Fordeling, før de sender inn:</strong> «En annen kjøper med lengre ansiennitet har samme førstevalg som deg. Hva tror du skjer?» <span class="fine">Riktig: den andre velger først. Er førstevalget tatt, får jeg den høyeste på listen min som fortsatt er ledig.</span></li>
+      <li><strong>Kvittering, etter innsending:</strong> «Hva har du sendt inn? Hvor sannsynlig er det at du får hver av boligene, og hvorfor?»</li>
+      <li><strong>Til slutt:</strong> «Hvor trygg føler du deg på hva som skjer videre, fra 1 til 5?» <span class="fine">Skriv tallet i notatfeltet.</span></li>
     </ol>
-    <h3>Ekstraoppgave etter kvitteringen</h3>
-    <p>Start en ny runde. Si «Denne gangen er det bare én bolig du vil ha. Vis meg hva du ville gjort.» La deltakeren prøve selv. Noter i fritekstfeltet om de finner veien til bekreftelse og kjenner igjen den ene boligen på kvitteringen.</p>
+
+    <h3>Ekstra hvis dere har tid</h3>
+    <p>Start på nytt og si «Nå er det bare én bolig du vil ha. Vis meg hva du ville gjort.» Noter om de finner veien til kvitteringen.</p>
+
     <h3>Observasjoner fra de fem testene</h3>
-    <p><b>U</b> = uten hjelp · <b>H</b> = med hjelp · <b>S</b> = stoppet eller misforstod · <b>–</b> = ikke observert. Skriv hva personen faktisk gjorde eller sa, og noter hvilken hjelp som eventuelt ble gitt.</p>
+    <p><b>U</b> = uten hjelp · <b>H</b> = med hjelp · <b>S</b> = stoppet eller misforsto · <b>–</b> = ikke observert. Skriv hva personen gjorde eller sa. Ikke skriv navn.</p>
     <table class="score">
       <colgroup><col><col class="code"><col class="code"><col class="code"><col></colgroup>
-      <thead><tr><th scope="col">Person</th><th scope="col">Sol og utsikt</th><th scope="col">Fordeling</th><th scope="col">Rangering</th><th scope="col">Handling, ordrett sitat eller hjelp</th></tr></thead>
+      <thead><tr><th scope="col">Person</th><th scope="col">Sol og utsikt</th><th scope="col">Fordeling</th><th scope="col">Kvittering</th><th scope="col">Alder, sitat, hjelp og trygghet 1–5</th></tr></thead>
       <tbody id="observations"></tbody>
     </table>
     <div class="actions"><button type="button" id="download">Last ned utfylte notater</button><span class="fine">Last ned før du lukker siden.</span></div>
-    <h3>Etter siste deltaker</h3>
-    <p>Tell U, H og S per spørsmål. Beskriv observerte mønstre og unntak på s. 16 i Dok1. Velg én endring, koble den til en konkret observasjon og skriv hva dere vil undersøke i neste test. Ta vare på prototypens før- og etterversjon.</p>
+
+    <h3>Etter siste test</h3>
+    <ol>
+      <li>Tell U, H og S for hvert tema, og sammenlign med runde 1. Nådde vi 4 av 5?</li>
+      <li>Legg funnene inn i backloggen i Scrumwise, med det viktigste øverst.</li>
+      <li>Ta med resultatet i Dokumentasjon 3, med sitater som viser hva folk faktisk sa.</li>
+    </ol>
   </section>
 </main>
-<script>
-  const subjects = ['Sol og utsikt', 'Fordeling', 'Rangering'];
-  const observations = document.querySelector('#observations');
-  for (let number = 1; number <= 5; number += 1) {
-    const row = observations.insertRow();
-    const label = document.createElement('th');
-    label.scope = 'row';
-    label.textContent = 'P' + number;
-    row.appendChild(label);
-    for (const subject of subjects) {
-      const cell = row.insertCell();
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', label.textContent + ', ' + subject);
-      for (const code of ['', 'U', 'H', 'S', '–']) select.add(new Option(code, code));
-      cell.append(select);
-      addPrintableValue(cell, select);
-    }
-    const cell = row.insertCell();
-    const note = document.createElement('textarea');
-    note.rows = 2;
-    note.setAttribute('aria-label', 'Observasjon for ' + label.textContent);
-    cell.append(note);
-    addPrintableValue(cell, note);
-  }
-  function addPrintableValue(cell, control) {
-    const value = document.createElement('span');
-    value.className = 'print-value';
-    value.setAttribute('aria-hidden', 'true');
-    control.addEventListener('input', () => { value.textContent = control.value; });
-    cell.append(value);
-  }
-  document.querySelector('#print').addEventListener('click', () => window.print());
-  document.querySelector('#download').addEventListener('click', () => {
-    const lines = ['Kobolt · Se sola før du signerer', 'Brukertester · 26. november 2026', 'U = uten hjelp | H = med hjelp | S = stoppet eller misforstod | – = ikke observert', ''];
-    for (const row of observations.rows) {
-      lines.push(row.querySelector('th').textContent);
-      row.querySelectorAll('select').forEach((select, index) => lines.push(subjects[index] + '  ' + (select.value || '[tomt]')));
-      lines.push(row.querySelector('textarea').value, '');
-    }
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Kobolt-brukertester.txt';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-</script>
+<script src="js/team.js"></script>
 </body>
 </html>

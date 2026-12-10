@@ -2,8 +2,11 @@
 <html lang="nb">
 <head>
   <meta charset="utf-8">
+  <!-- Nettleseren kjører bare kode fra oss selv. Stopper XSS hvis noe likevel slipper inn. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#24465f">
+  <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
   <title>EIER Boligvelgeren · Velg ditt nye hjem</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/prosjekter.css">

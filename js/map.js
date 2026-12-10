@@ -2,17 +2,17 @@
   "use strict";
 
   function option(value, label, selected) {
-    return '<option value="' + value + '"' + (String(selected) === value ? ' selected' : '') + '>' + label + '</option>';
+    return '<option value="' + trygg(value) + '"' + (String(selected) === value ? ' selected' : '') + '>' + trygg(label) + '</option>';
   }
 
   function apartmentRow(unit) {
     const saved = state.favorites.includes(unit.id);
     return `<li class="map-result">
-      <button class="map-result-open" type="button" data-action="detail" data-id="${unit.id}" aria-label="Åpne bolig ${unit.id}, ${money(unit.price)}">
-        <span class="map-result-top"><strong>Bolig ${unit.id}</strong><span>${money(unit.price)}</span></span>
-        <span class="map-result-info">${unit.rooms} rom <span>·</span> ${unit.area} m² <span>·</span> ${unit.floor}. etasje <span>·</span> ${sunName(unit.sun)}</span>
+      <button class="map-result-open" type="button" data-action="detail" data-id="${trygg(unit.id)}" aria-label="Åpne bolig ${trygg(unit.id)}, ${money(unit.price)}">
+        <span class="map-result-top"><strong>Bolig ${trygg(unit.id)}</strong><span>${money(unit.price)}</span></span>
+        <span class="map-result-info">${trygg(unit.rooms)} rom <span>·</span> ${trygg(unit.area)} m² <span>·</span> ${trygg(unit.floor)}. etasje <span>·</span> ${sunName(unit.sun)}</span>
       </button>
-      <button class="map-save${saved ? ' is-saved' : ''}" type="button" data-action="favorite" data-id="${unit.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern bolig '+unit.id+' fra favoritter' : 'Legg bolig '+unit.id+' i favoritter'}">${icon('heart')}</button>
+      <button class="map-save${saved ? ' is-saved' : ''}" type="button" data-action="favorite" data-id="${trygg(unit.id)}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern bolig '+trygg(unit.id)+' fra favoritter' : 'Legg bolig '+trygg(unit.id)+' i favoritter'}">${icon('heart')}</button>
     </li>`;
   }
 
@@ -40,8 +40,8 @@
       <details class="map-exact">
         <summary>Skriv inn egen pris eller eget areal</summary>
         <form id="egne-grenser">
-          <label class="map-select">Makspris i kroner <input name="pris" type="number" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" placeholder="Alle priser" value="${price === 'all' ? '' : price}"></label>
-          <label class="map-select">Minste areal i m² <input name="areal" type="number" min="0" step="any" placeholder="Alle størrelser" value="${minArea === 'all' ? '' : minArea}"></label>
+          <label class="map-select">Makspris i kroner <input name="pris" type="number" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" placeholder="Alle priser" value="${trygg(price === 'all' ? '' : price)}"></label>
+          <label class="map-select">Minste areal i m² <input name="areal" type="number" min="0" step="any" placeholder="Alle størrelser" value="${trygg(minArea === 'all' ? '' : minArea)}"></label>
           <button class="btn secondary" type="submit">Bruk grensene</button>
         </form>
       </details>

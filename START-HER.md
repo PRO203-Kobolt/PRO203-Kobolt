@@ -1,6 +1,6 @@
 # Start her
 
-Dette er den nye versjonen av Boligvelgeren. Fjordtunet er ferdig. **Jobben din er å lage den samme turen inn i leilighetene for Parkhagen og Teglverket**, og så gjøre oppgaven klar til levering.
+Dette er den nye versjonen av Boligvelgeren. Turen inn i leilighetene er ferdig for alle tre prosjektene. Resten av siden beskriver hvordan turene for Parkhagen og Teglverket ble laget.
 
 Du kan gjøre alt med AI-agenten din, uten å kunne kode selv.
 
@@ -56,12 +56,6 @@ Send én om gangen, og se på siden mellom hver.
 Endre fristene for alle tre prosjektene til datoene jeg gir deg: [skriv datoene]. Sjekk at de nye datoene vises på forsiden og inne i hvert prosjekt.
 ```
 
-**Oppdatere testarket**
-
-```text
-team.html beskriver fortsatt den gamle flyten, som starter med en SMS. Sammenlign den med slik siden fungerer nå, og foreslå ny tekst. Vis meg forslaget før du endrer noe.
-```
-
 **Endre noe du ser på siden**
 
 ```text
@@ -89,7 +83,6 @@ Det ser ut som ekte 3D, men er bilder og korte AI-filmer som ligger nøyaktig op
 
 1. Turen inn i leilighetene i Parkhagen og Teglverket.
 2. Fristene må oppdateres.
-3. `team.html` beskriver den gamle flyten.
 
 Alle leilighetene i Fjordtunet viser den samme toromsleiligheten. Det holder for en prototype, men si det når dere presenterer.
 

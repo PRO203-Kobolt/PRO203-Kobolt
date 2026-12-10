@@ -1,20 +1,30 @@
 "use strict";
 
-// Innsiden av leilighetene i Fjordtunet. Alle viser foreløpig den samme toromsleiligheten. Kameraet flyr gjennom fasaden, boligen
+// Innsiden av leilighetene. Alle boligene i et prosjekt viser foreløpig den samme toromsleiligheten. Kameraet flyr gjennom fasaden, boligen
 // lander som en hvit modell og får fargene sine, og man kan fly inn i hvert rom. Brukes av app.js i steg 3.
 const boligscene = (() => {
   const FORAN = .9; // Filmen inn i boligen står stille så lenge først, så den allerede går jevnt når den tar over.
   const FORM = 1.75; // Alle bilder og filmer vises i samme format, så de ligger nøyaktig oppå hverandre.
-  const MAPPE = "assets/bolig/";
+  // Hvert prosjekt har sin egen mappe med de samme filnavnene. Planløsningen er lik, så rompunktene er felles.
+  // Helling: hvor mange grader fasaden heller på bildet øverst, og hvor mye det endrer seg ned til bunnen.
+  const TURER = {
+    fjordtunet: {mappe: "assets/bolig/", helling: [3.85, 6.55], utsikt: "fjorden"},
+    parkhagen: {mappe: "assets/bolig-parkhagen/", helling: [1.64, 3.01], utsikt: "hagen"},
+    teglverket: {mappe: "assets/bolig-teglverket/", helling: [8.28, 9.76], utsikt: "elva"}
+  };
+  const TUR = TURER[prosjekt.id], MAPPE = TUR?.mappe;
   const ROM = {
-    stue: {navn: "Stue og kjøkken", punkt: [.318, .5], alt: "Stue med åpen kjøkkenløsning og store vinduer mot fjorden"},
+    stue: {navn: "Stue og kjøkken", punkt: [.318, .5], alt: `Stue med åpen kjøkkenløsning og store vinduer mot ${TUR?.utsikt}`},
     sove: {navn: "Soverom", punkt: [.458, .365], alt: "Soverom med dobbeltseng og utgang til verandaen"},
     bad: {navn: "Bad", punkt: [.386, .232], alt: "Flislagt bad med dusj og servant"},
-    veranda: {navn: "Veranda", punkt: [.502, .588], alt: "Veranda med sofa, spiseplass og utsikt over fjorden"}
+    veranda: {navn: "Veranda", punkt: [.502, .588], alt: `Veranda med sofa, spiseplass og utsikt over ${TUR?.utsikt}`}
   };
   // Når solen står inn i boligen: begynner, full, slutter å være full, borte. Til slutt hvilket bilde som brukes.
-  const SOL = {morning: [6, 7, 10, 12.5, "M"], day: [10.5, 12.5, 15, 17, "D"], evening: [14.5, 16.5, 19, 20, "E"]};
-  const TIDER = [[8, "Morgen"], [14, "Midt på dagen"], [18, "Kveld"], [20, "Skumring"]];
+  const SOL = {morning: [6, 7, 10, 12, "M"], day: [10.5, 12, 14, 15.5, "D"], evening: [14, 15.5, 17, 18.5, "E"]};
+  // De samme fire tidene i alle prosjektene. Om kvelden er det mørkt ute, og ingen boliger har sol.
+  const TIDER = [[8, "Morgen"], [13, "Midt på dagen"], [17, "Ettermiddag"], [20, "Kveld"]];
+  const solNaa = (bolig, tid) => tid >= SOL[bolig.sun][1] && tid <= SOL[bolig.sun][2];
+  const lystekst = (sted, sol) => sted === "bad" ? "Uten vindu" : sol ? "Sol inn nå" : "Ikke sol nå";
   const rolig = matchMedia("(prefers-reduced-motion: reduce)");
   const klem = (v, a, b) => Math.min(b, Math.max(a, v));
   const mykt = (fra, til, fart, dt) => fra + (til - fra) * (1 - Math.exp(-fart * dt));
@@ -37,10 +47,10 @@ const boligscene = (() => {
     stillbilder.forEach(b => b.decode().catch(() => {}));
     return aapning;
   }
-  const passer = bolig => Boolean(bolig && prosjekt.id === "fjordtunet");
+  const passer = bolig => Boolean(bolig && TUR);
 
   function html(bolig) {
-    const steder = {hus: {alt: `Bolig ${bolig.id} sett ovenfra uten tak`}, ...ROM};
+    const steder = {hus: {alt: `Bolig ${trygg(bolig.id)} sett ovenfra uten tak`}, ...ROM};
     const bilder = Object.entries(steder).map(([sted, {alt}]) => {
       const lag = sted === "bad" ? ["K"] : ["N", SOL[bolig.sun][4], "K"];
       return `<div class="bs-sted" data-sted="${sted}" role="img" aria-label="${alt}">${lag.map((l, i) =>
@@ -51,23 +61,28 @@ const boligscene = (() => {
       <div class="bs-scene">
         <div class="bs-boks">
           ${bilder}
+        </div>
+        <div class="bs-boks bs-filmer"></div>
+        <div class="bs-toning morgen"></div><div class="bs-toning ettermiddag"></div><div class="bs-toning natt"></div>
+        <div class="bs-boks bs-punktboks">
           <div class="bs-punkter">${Object.entries(ROM).map(([id, r]) =>
             `<button type="button" class="bs-punkt" data-rom="${id}" style="left:${r.punkt[0] * 100}%;top:${r.punkt[1] * 100}%"><i></i><span>${r.navn}</span></button>`).join("")}</div>
         </div>
-        <div class="bs-boks bs-filmer"></div>
-        <p class="bs-etasje" aria-hidden="true">${bolig.floor}. etasje</p>
+        <p class="bs-etasje" aria-hidden="true">${trygg(bolig.floor)}. etasje</p>
         <div class="bs-skygge"></div>
       </div>
       <button type="button" class="bs-ut">${icon("left")}<span></span></button>
       <aside class="bs-kort">
-        <h1 id="bs-tittel"><span class="skjult">Bolig </span>${bolig.id}</h1>
-        <p class="bs-fakta">${bolig.rooms} rom, ${bolig.area} m², ${bolig.floor}. etasje</p>
-        <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${bolig.view.toLowerCase()}.</p>
+        <span class="ef-lys bs-lys-naa"></span>
+        <h1 id="bs-tittel"><span class="skjult">Bolig </span>${trygg(bolig.id)}</h1>
+        <p class="bs-fakta">${trygg(bolig.rooms)} rom, ${trygg(bolig.area)} m², ${trygg(bolig.floor)}. etasje</p>
+        <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${trygg(bolig.view.toLowerCase())}.</p>
+        ${boligforklaring(bolig, "bs-mer")}
         <p class="bs-pris">${money(bolig.price)}</p>
         ${bolig.rooms > 2 ? `<p class="bs-eksempel">Bildene viser en toromsleilighet som eksempel.</p>` : ""}
         <div class="bs-gjor"></div>
         <details class="bs-naer"><summary>I nærheten</summary><ul>${tilbudPerProsjekt[prosjekt.id].map(s =>
-          `<li><span>${s.navn}</span><span>${s.minutter} min</span></li>`).join("")}</ul></details>
+          `<li><span>${trygg(s.navn)}</span><span>${trygg(s.minutter)} min</span></li>`).join("")}</ul></details>
       </aside>
       <div class="bs-bunn">
         <div class="bs-faner" role="group" aria-label="Velg rom">
@@ -84,12 +99,12 @@ const boligscene = (() => {
 
   function monter(rot, bolig, opphav) {
     const $ = v => rot.querySelector(v), $$ = v => [...rot.querySelectorAll(v)];
-    const flate = $(".bs-scene"), boks = $(".bs-boks"), filmer = $(".bs-filmer"), skyver = $(".bs-sol input");
+    const flate = $(".bs-scene"), boks = $(".bs-boks"), filmer = $(".bs-filmer"), punktboks = $(".bs-punktboks"), skyver = $(".bs-sol input");
     const avbryt = new AbortController(), paa = {signal: avbryt.signal};
     const mus = [0, 0], musMaal = [0, 0], film = new Map();
     const syn = {k: 1, x: 0, y: 0};
     let sted = "hus", modus = "inn", opptatt = true, stopp = false, hoppOver = null, reise = null, forrige = 0, romAndel = 0, flytur = false;
-    let tid = opphav ? 20 : klem(state.hour, 8, 20), tidMaal = tid, W = 0, H = 0, bw = 0, bh = 0, dra = null;
+    let tid = klem(state.hour, 8, 20), tidMaal = tid, W = 0, H = 0, bw = 0, bh = 0, dra = null;
 
     // ---------- kamera ----------
     function plass(m) {
@@ -112,7 +127,7 @@ const boligscene = (() => {
     function storrelse() {
       W = flate.clientWidth; H = flate.clientHeight;
       bw = Math.max(W, H * FORM); bh = bw / FORM;
-      for (const b of [boks, filmer]) Object.assign(b.style, {width: bw + "px", height: bh + "px", marginLeft: -bw / 2 + "px", marginTop: -bh / 2 + "px"});
+      for (const b of [boks, filmer, punktboks]) Object.assign(b.style, {width: bw + "px", height: bh + "px", marginLeft: -bw / 2 + "px", marginTop: -bh / 2 + "px"});
       if (!reise) Object.assign(syn, plass(modus));
     }
     function tegn(naa) {
@@ -133,21 +148,31 @@ const boligscene = (() => {
       const v = 1 - romAndel;
       // Rompunktene skaleres tilbake, så de er like store å trykke på uansett hvor liten boligen er.
       const motskala = (1 / syn.k).toFixed(3);
-      if (motskala !== boks.dataset.motskala) { boks.dataset.motskala = motskala; boks.style.setProperty("--motskala", motskala); }
-      filmer.style.transform = boks.style.transform = `translate(${(syn.x + px).toFixed(2)}px,${(syn.y + py).toFixed(2)}px) scale(${syn.k.toFixed(5)}) perspective(1500px) rotateY(${(mus[0] * 4 * v).toFixed(3)}deg) rotateX(${(-mus[1] * 3 * v).toFixed(3)}deg)`;
+      if (motskala !== punktboks.dataset.motskala) { punktboks.dataset.motskala = motskala; punktboks.style.setProperty("--motskala", motskala); }
+      punktboks.style.transform = filmer.style.transform = boks.style.transform = `translate(${(syn.x + px).toFixed(2)}px,${(syn.y + py).toFixed(2)}px) scale(${syn.k.toFixed(5)}) perspective(1500px) rotateY(${(mus[0] * 4 * v).toFixed(3)}deg) rotateX(${(-mus[1] * 3 * v).toFixed(3)}deg)`;
       if (Math.abs(tidMaal - tid) > .004) { tid = rolig.matches ? tidMaal : mykt(tid, tidMaal, 4.5, dt); visTid(); }
     }
 
     // ---------- sol ----------
     function visTid() {
-      const [a, b, c, d] = SOL[bolig.sun], s = klem(Math.min((tid - a) / (b - a), (d - tid) / (d - c)), 0, 1), k = klem(tid - 19, 0, 1);
+      const [a, b, c, d] = SOL[bolig.sun], s = klem(Math.min((tid - a) / (b - a), (d - tid) / (d - c)), 0, 1), k = klem((tid - 17.5) / 1.5, 0, 1);
       const myk = v => v * v * (3 - 2 * v);
       rot.style.setProperty("--s", myk(s).toFixed(3));
       rot.style.setProperty("--k", myk(k).toFixed(3));
+      rot.style.setProperty("--morgen", (klem((11 - tid) / 2, 0, 1) * (1 - myk(s))).toFixed(3));
+      rot.style.setProperty("--ettermiddag", (klem(tid - 14.5, 0, 1) * (1 - myk(s)) * (1 - myk(k))).toFixed(3));
+      rot.classList.toggle("natt", k > .5 && !rot.classList.contains("intro"));
+      lysNaa();
       if (document.activeElement !== skyver || Math.abs(skyver.value - tidMaal) > .06) skyver.value = tid;
       const naermest = TIDER.reduce((x, y) => Math.abs(y[0] - tidMaal) < Math.abs(x[0] - tidMaal) ? y : x);
       $$("[data-tid]").forEach(x => x.setAttribute("aria-pressed", Number(x.dataset.tid) === naermest[0]));
       skyver.setAttribute("aria-valuetext", `Klokken ${Math.round(tidMaal)}${s > .3 ? ", sol inn i boligen" : ""}`);
+    }
+    function lysNaa() {
+      const merke = $(".bs-lys-naa"), sol = sted !== "bad" && solNaa(bolig, tidMaal), tekst = lystekst(sted, sol);
+      if (merke.textContent !== tekst) merke.textContent = tekst;
+      merke.classList.toggle("sol", sol);
+      document.body.classList.toggle("bs-lys", !rot.classList.contains("i-rom") && !rot.classList.contains("natt"));
     }
     function settTid(t) { tidMaal = klem(Number(t), 8, 20); state.hour = Math.round(tidMaal); save(); visTid(); }
 
@@ -166,8 +191,8 @@ const boligscene = (() => {
     // Lyst rundt hele boligen, mørkt glass i rommene.
     function tema(s) {
       rot.classList.toggle("i-rom", s !== "hus");
-      document.body.classList.toggle("bs-lys", s === "hus");
       rot.classList.toggle("i-bad", s === "bad");
+      lysNaa();
       $(".bs-ut span").textContent = s === "hus" ? "Tilbake til bygget" : "Hele boligen";
     }
     function hentFilm(navn) {
@@ -200,13 +225,13 @@ const boligscene = (() => {
       setTimeout(() => { v.classList.remove("vis", "bort"); v.pause(); }, 420);
     }
     function varmFarge(v, navn) {
-      // Dagslysfilmene får samme varme farge som bildene når kveldssolen står inn. Den lyse bakgrunnen rundt boligen skal ikke farges.
+      // Dagslysfilmene får samme varme farge som bildene når ettermiddagssolen står inn. Den lyse bakgrunnen rundt boligen skal ikke farges.
       v.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
-      if (navn[0] !== "d" || SOL[bolig.sun][4] !== "E" || tid < 15.5) return;
+      if (navn[0] !== "d" || SOL[bolig.sun][4] !== "E" || tid < 15 || tid > 18) return;
       const varm = "sepia(.5) saturate(1.75) hue-rotate(-12deg) brightness(.98)", av = "sepia(0) saturate(1) hue-rotate(0deg) brightness(1)";
       v.animate(navn.endsWith("ut") ? [{filter: varm}, {filter: varm, offset: .2}, {filter: av, offset: .5}, {filter: av}] : [{filter: av}, {filter: av, offset: .4}, {filter: varm, offset: .65}, {filter: varm}], {duration: v.duration * 1000 || 2500, fill: "forwards"});
     }
-    const lys = () => tidMaal > 19.4 ? "k" : "d";
+    const lys = () => tidMaal > 18.2 ? "k" : "d";
     function forbered() {
       if (stopp) return;
       // Ett rom om gangen, så siden aldri hakker.
@@ -283,7 +308,7 @@ const boligscene = (() => {
         const b0 = felt.width, x0 = felt.x + felt.width / 2, y0 = felt.y + felt.height / 2, tid0 = performance.now(), TID = 860;
         v.play().catch(() => {});
         // Fasaden heller på bildet. Nærbildet følger hellingen og rettes opp på vei inn.
-        const helling = 3.85 - 6.55 * (7.5 - bolig.floor) / 7;
+        const helling = TUR.helling[0] - TUR.helling[1] * (prosjekt.etasjer + .5 - bolig.floor) / prosjekt.etasjer;
         await new Promise(ok => {
           const steg = naa => {
             const gaatt = naa - tid0, t = klem(gaatt / TID, 0, 1), g = .26 * t + .74 * t ** 2.2, f = 1 - (1 - g) ** 2;
@@ -321,6 +346,7 @@ const boligscene = (() => {
       if (stopp) return;
       flytur = false;
       rot.classList.remove("intro", "landet", "gjennom");
+      visTid();
       if (W < 900) { modus = "hus"; storrelse(); }
       requestAnimationFrame(() => requestAnimationFrame(() => stopp || modus !== "land" || gaaTil("hus", 1100)));
       document.body.classList.remove("bs-intro");
@@ -356,9 +382,9 @@ const boligscene = (() => {
     function oppdater() {
       const lagret = state.favorites.includes(bolig.id), n = state.favorites.length;
       $(".bs-gjor").innerHTML = lagret
-        ? `<button type="button" class="fs-btn" data-action="${n > 1 ? "compare" : "rank"}">${n > 1 ? `Sammenlign ${n} favoritter` : "Gå videre med " + bolig.id}</button>
-          <button type="button" class="fs-heart on" data-action="favorite" data-id="${bolig.id}" aria-pressed="true" aria-label="Fjern fra favoritter">${icon("heart")}</button>`
-        : `<button type="button" class="fs-btn" data-action="favorite" data-id="${bolig.id}">Legg til i favoritter</button>`;
+        ? `<button type="button" class="fs-btn" data-action="${n > 1 ? "compare" : "rank"}">${n > 1 ? `Sammenlign ${n} favoritter` : "Gå videre med " + trygg(bolig.id)}</button>
+          <button type="button" class="fs-heart on" data-action="favorite" data-id="${trygg(bolig.id)}" aria-pressed="true" aria-label="Fjern fra favoritter">${icon("heart")}</button>`
+        : `<button type="button" class="fs-btn" data-action="favorite" data-id="${trygg(bolig.id)}">Legg til i favoritter</button>`;
     }
 
     storrelse(); oppdater(); requestAnimationFrame(tegn); aapne();
@@ -382,6 +408,18 @@ const boligscene = (() => {
       if (opphav && !rolig.matches) { main.querySelector(".bs").classList.add("intro"); document.body.classList.add("bs-intro"); }
       scene = monter(main.querySelector(".bs"), bolig, opphav);
     },
-    skjul() { scene?.fjern(); scene = null; }
+    skjul() { scene?.fjern(); scene = null; },
+    // Til sammenligningen: hvilke valg som finnes, og riktig bilde av en bolig på et sted og en tid.
+    valg: () => ({rom: [["hus", "Hele boligen"], ...Object.entries(ROM).map(([id, r]) => [id, r.navn])], tider: TIDER}),
+    bilde(bolig, sted, tid) {
+      if (!passer(bolig)) return {src: prosjekt.bilde, alt: prosjekt.bildeAlt, sted: "bygg", lys: "", sol: false};
+      const sol = sted !== "bad" && solNaa(bolig, tid), morkt = tid >= 20 || sted === "bad";
+      return {
+        src: `${MAPPE}${sted}-${morkt ? "K" : sol ? SOL[bolig.sun][4] : "N"}.webp`, sted, sol,
+        alt: sted === "hus" ? `Bolig ${bolig.id} sett ovenfra uten tak` : ROM[sted].alt,
+        lys: lystekst(sted, sol),
+        toning: sted === "bad" || sol ? "" : tid >= 20 ? (sted === "hus" ? "natt" : "natt-rom") : tid < 12 ? "morgen" : tid >= 15 ? "ettermiddag" : ""
+      };
+    }
   };
 })();

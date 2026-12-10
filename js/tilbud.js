@@ -31,8 +31,8 @@ function tilbudHTML() {
   const liste = tilbudPerProsjekt[prosjekt.id].map(s => `
     <li>
       <span class="ikon" aria-hidden="true">${tilbudIkoner[s.kategori] ?? "📍"}</span>
-      <span class="navn">${s.navn}</span>
-      <span class="tid">${s.minutter} min å gå</span>
+      <span class="navn">${trygg(s.navn)}</span>
+      <span class="tid">${trygg(s.minutter)} min å gå</span>
     </li>`).join("");
 
   return `

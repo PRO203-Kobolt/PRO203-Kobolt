@@ -1,11 +1,13 @@
 /* Innsiden av boligen. Hele boligen står på lys bakgrunn. I rommene brukes samme mørke glass som forsiden (fjordscene.css). */
 .bs {
-  --s: 0; --k: 1; --lys: rgb(205 215 210);
+  --s: 0; --k: 1; --morgen: 0; --ettermiddag: 0; --lys: rgb(205 215 210);
   --tekst: #17303d; --dus: #40565f; --flate: rgb(250 252 250 / 66%); --kant: rgb(255 255 255 / 75%); --valgt: rgb(23 48 61 / 10%); --spor: rgb(23 48 61 / 20%); --sol: #c9822f;
   position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: var(--tekst); background: var(--lys);
 }
-.bs.i-rom { --tekst: #fff; --dus: #c9d8e0; --flate: rgb(16 38 54 / 58%); --kant: rgb(255 255 255 / 16%); --valgt: rgb(255 255 255 / 14%); --spor: rgb(255 255 255 / 24%); --sol: var(--gull); }
+.bs.i-rom, .bs.natt { --tekst: #fff; --dus: #c9d8e0; --flate: rgb(16 38 54 / 58%); --kant: rgb(255 255 255 / 16%); --valgt: rgb(255 255 255 / 14%); --spor: rgb(255 255 255 / 24%); --sol: var(--gull); }
 .bs-lys { background: rgb(205 215 210); }
+.bs-lys .innlogging, .bs-lys .innlogging .btn { color: #17303d; }
+.bs-lys .innlogging .btn { border-color: rgb(23 48 61 / .45); }
 .bs-lys .mast .brand, .bs-lys .mast .brand-label, .bs-lys .deadline, .bs-lys .deadline b, .bs-lys .footer span:first-child, .bs-lys .footer a, .bs-lys #mid-reset { color: #17303d; }
 .bs-lys .brand-sep { background: rgb(23 48 61 / 30%); }
 .bs-lys .footer, .bs-lys .personvern { color: #40565f; }
@@ -18,7 +20,16 @@
 .bs-sted { opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
 .bs-sted.vis { opacity: 1; visibility: visible; transition: opacity .45s; }
 .bs.flyr .bs-sted, .bs:not(.klar) .bs-sted { transition: none; }
-.bs-filmer { pointer-events: none; }
+.bs-filmer, .bs-punktboks { pointer-events: none; }
+.bs-punkt { pointer-events: auto; }
+/* Samme lys i alle prosjektene: kjølig morgen, varm ettermiddag og mørk kveld når solen ikke står inn. */
+.bs-toning { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: opacity .5s; }
+.bs-toning.morgen { background: rgb(226 234 244); opacity: var(--morgen); }
+.bs-toning.ettermiddag { background: rgb(255 240 220); opacity: var(--ettermiddag); }
+.bs-toning.natt { background: radial-gradient(ellipse 36% 56% at 37% 47%, rgb(255 226 180) 25%, rgb(150 150 165) 72%, rgb(80 96 130)); opacity: var(--k); }
+.bs.i-rom .bs-toning.natt { background: rgb(190 194 214); }
+.bs.i-bad .bs-toning, .bs.intro .bs-toning { opacity: 0; }
+.bs-lys-naa { position: static; float: right; margin: 8px 0 0 8px; }
 .bs-hvit { opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .3, 1); }
 .bs.intro .bs-hvit { opacity: 1; transition: none; }
 .bs [data-lag=s] { opacity: var(--s); }
@@ -53,6 +64,7 @@
 .bs.intro .bs-bunn { transform: translateY(20px); }
 
 .bs-punkt { position: absolute; display: flex; align-items: center; gap: 4px; min-height: 44px; margin: -22px 0 0 -14px; padding: 0; border: 0; background: none; color: var(--tekst); font-size: .84rem; font-weight: 600; white-space: nowrap; }
+.bs-punkt span { color: #17303d; }
 .bs-punkt i { width: 12px; height: 12px; margin: 8px; border-radius: 50%; background: var(--gull); box-shadow: 0 0 0 5px rgb(255 255 255 / 55%), 0 2px 10px rgb(20 30 35 / 45%); transition: box-shadow .25s, background .25s; }
 .bs-punkt span { padding: 5px 10px; border-radius: 6px; background: rgb(255 255 255 / 88%); transition: background .25s, color .25s; }
 .bs-punkt:hover i, .bs-punkt:focus-visible i { box-shadow: 0 0 0 9px rgb(255 255 255 / 70%), 0 2px 10px rgb(20 30 35 / 45%); }
@@ -102,7 +114,7 @@
 .bs-tider button { position: absolute; transform: translateX(-50%); min-height: 30px; padding: 0 4px; border: 0; background: none; color: var(--dus); font-size: .78rem; white-space: nowrap; }
 .bs-tider button:hover, .bs-tider button[aria-pressed=true] { color: var(--tekst); }
 .bs .fs-heart:not(.on) { color: var(--tekst); border-color: var(--spor); }
-.bs:not(.i-rom) .fs-heart.on { color: #b4661a; border-color: #b4661a; }
+.bs:not(.i-rom, .natt) .fs-heart.on { color: #b4661a; border-color: #b4661a; }
 .bs :focus-visible { outline-color: var(--sol); }
 
 @media (max-width: 1150px) and (min-width: 900px) { .bs-faner button { padding: 0 9px; font-size: .84rem; } .bs-bunn { gap: 16px; } }
@@ -119,9 +131,12 @@
   .bs-sol { flex: none; margin: 0 14px; padding: 2px 22px 24px; }
   .bs-tider { left: 31px; right: 31px; }
   .bs-kort { order: 3; position: static; width: auto; padding: 22px 16px 6px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .bs.i-rom { background: #0e1f2b; }
+  .bs.i-rom, .bs.natt { background: #0e1f2b; }
+  .bs-toning.natt { background: radial-gradient(ellipse 56% 46% at 50% 54%, rgb(255 226 180) 25%, rgb(150 150 165) 72%, rgb(80 96 130)); }
   .bs-etasje { bottom: auto; top: calc(58svh - 44px); }
   .bs-punkt { font-size: .74rem; gap: 0; }
   .bs-punkt span { padding: 3px 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .bs, .bs * { transition: none !important; } }
+/* Zoomknappene på kartet skal ikke ligge over flyturen inn. */
+.bs-bak .fs-zoom { display: none; }

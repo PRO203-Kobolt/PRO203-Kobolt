@@ -1,11 +1,5 @@
 /* End screens share the ordered favourite IDs with the building map. */
 (() => {
-  function escape(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[char]);
-  }
-
   function apartments() {
     return state.favorites.map(id => lookup(id)).filter(Boolean);
   }
@@ -19,35 +13,100 @@
     </section>`;
   }
 
-  function facts(apt) {
-    const values = [
-      ['Etasje', apt.floor + '. etasje'],
-      ['Solforhold', sunName(apt.sun)],
-      ['Utsikt', apt.view]
-    ];
-    return values.map(([term, value]) =>
-      `<div><dt>${escape(term)}</dt><dd>${escape(value)}</dd></div>`).join('');
+  // ---------- sammenligning ----------
+  const visning = {sted: 'hus'};
+
+  function forskjell(apt, list) {
+    if (list.length < 2) return {};
+    const merke = (verdi, velg, tekst) => {
+      const alle = list.map(verdi), best = velg(...alle);
+      return verdi(apt) === best && alle.some(v => v !== best) ? tekst : '';
+    };
+    return {
+      pris: merke(a => a.price, Math.min, 'Lavest pris'),
+      areal: merke(a => a.area, Math.max, 'Størst'),
+      etasje: merke(a => a.floor, Math.max, 'Høyest opp')
+    };
   }
 
-  function comparisonCard(apt) {
-    const unit = escape(apt.id);
+  // Sier forskjellen med én setning når det er to boliger.
+  function oppsummering(list) {
+    if (list.length !== 2) return '';
+    const [billig, dyr] = list.slice().sort((a, b) => a.price - b.price), deler = [];
+    const m2 = dyr.area - billig.area, et = dyr.floor - billig.floor;
+    if (dyr.price !== billig.price) deler.push(`koster ${money(dyr.price - billig.price)} mer`);
+    if (m2) deler.push(`er ${Math.abs(m2)} m² ${m2 > 0 ? 'større' : 'mindre'}`);
+    if (et) deler.push(`ligger ${Math.abs(et) === 1 ? 'én etasje' : Math.abs(et) + ' etasjer'} ${et > 0 ? 'høyere' : 'lavere'}`);
+    if (!deler.length) return '';
+    const tekst = deler.length > 1 ? deler.slice(0, -1).join(', ') + ' og ' + deler.at(-1) : deler[0];
+    return `<p class="ef-oppsummert"><strong>Bolig ${trygg(dyr.id)}</strong> ${trygg(tekst)} enn bolig ${trygg(billig.id)}.</p>`;
+  }
+
+  function comparisonCard(apt, list) {
+    const unit = trygg(apt.id), f = forskjell(apt, list);
+    const rad = (navn, verdi, merke = '') => `<div><dt>${navn}</dt><dd>${merke ? `<span class="ef-merke">${merke}</span>` : ''}${trygg(verdi)}</dd></div>`;
     return `<article class="ef-compare-card">
-      <div class="ef-preview"><canvas class="apt-preview" width="512" height="250" data-id="${unit}" role="img" aria-label="Illustrert utsikt fra bolig ${unit}"></canvas></div>
+      <button class="ef-preview" type="button" data-action="detail" data-id="${unit}" aria-label="Gå inn i bolig ${unit}">
+        <img data-sammenlign="${unit}" alt="" decoding="async"><span class="ef-lys" data-lys="${unit}"></span>
+      </button>
       <div class="ef-compare-info">
         <div class="ef-unit-heading"><h2>Bolig ${unit}</h2><button class="map-save is-saved" type="button" data-action="favorite" data-id="${unit}" aria-pressed="true" aria-label="Fjern bolig ${unit} fra favoritter">${icon('heart')}</button></div>
-        <p class="ef-dimensions">${escape(apt.rooms)} rom · ${escape(apt.area)} m²</p>
-        <p class="ef-price">${escape(money(apt.price))}</p>
-        <dl class="ef-facts">${facts(apt)}</dl>
-        <div class="ef-reason"><strong>Om prisen</strong><p>${escape(apt.reason)}</p></div>
+        <p class="ef-price">${trygg(money(apt.price))}${f.pris ? `<span class="ef-merke">${f.pris}</span>` : ''}</p>
+        <dl class="ef-facts">
+          ${rad('Størrelse', `${apt.rooms} rom, ${apt.area} m²`, f.areal)}
+          ${rad('Etasje', `${apt.floor}. etasje`, f.etasje)}
+          ${rad('Sol', sunName(apt.sun))}
+          ${rad('Utsikt', apt.view)}
+          ${rad('Pris per m²', money(Math.round(apt.price / apt.area)))}
+        </dl>
+        <div class="ef-reason"><strong>Om prisen</strong><p>${trygg(apt.reason)}</p></div>
         <button class="ef-text-button" type="button" data-action="detail" data-id="${unit}" aria-label="Se bolig ${unit}">Se boligen ${icon('arrow')}</button>
       </div>
     </article>`;
   }
 
+  function valgrad(navn, felt, valg) {
+    return `<div class="ef-valg" role="group" aria-label="${navn}">${valg.map(([verdi, tekst]) =>
+      `<button type="button" data-${felt}="${verdi}">${tekst}</button>`).join('')}</div>`;
+  }
+
+  // Alle kortene viser samme rom på samme tid, så de kan sammenlignes rett av.
+  function visBilder() {
+    document.querySelectorAll('[data-sammenlign]').forEach(img => {
+      const apt = lookup(img.dataset.sammenlign), b = boligscene.bilde(apt, visning.sted, visning.tid);
+      const merke = img.parentElement.querySelector('[data-lys]');
+      merke.textContent = b.lys;
+      merke.className = 'ef-lys' + (b.sol ? ' sol' : '');
+      img.parentElement.dataset.toning = b.toning ?? '';
+      img.alt = b.alt;
+      img.classList.toggle('hus', b.sted === 'hus');
+      if (img.getAttribute('src') !== b.src) img.src = b.src;
+    });
+    // Badet har ingen vinduer, så der er det ingen tid å velge.
+    document.querySelectorAll('[data-vis-tid]').forEach(b => b.disabled = visning.sted === 'bad');
+    document.querySelectorAll('[data-vis-rom]').forEach(b => b.setAttribute('aria-pressed', b.dataset.visRom === visning.sted));
+    document.querySelectorAll('[data-vis-tid]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.visTid) === visning.tid));
+  }
+
+  document.addEventListener('click', event => {
+    const b = event.target.closest('[data-vis-rom],[data-vis-tid]');
+    if (!b) return;
+    if (b.dataset.visRom) visning.sted = b.dataset.visRom;
+    else { visning.tid = state.hour = Number(b.dataset.visTid); save(); }
+    visBilder();
+  });
+
   window.renderCompare = function renderCompare() {
     const list = apartments();
     if (!list.length) return emptyFavorites();
-    return `<div class="ef-comparison" aria-label="Valgte boliger">${list.map(comparisonCard).join('')}</div>
+    const {rom, tider} = boligscene.valg();
+    visning.tid = tider.reduce((a, b) => Math.abs(b[0] - state.hour) < Math.abs(a[0] - state.hour) ? b : a)[0];
+    queueMicrotask(visBilder);
+    const harTur = boligscene.passer(list[0]);
+    return `${oppsummering(list)}
+      ${harTur ? `<div class="ef-velger">${valgrad('Velg rom', 'vis-rom', rom)}${valgrad('Tid på dagen', 'vis-tid', tider)}</div>` : ''}
+      <div class="ef-comparison" aria-label="Valgte boliger">${list.map(apt => comparisonCard(apt, list)).join('')}</div>
+      ${harTur ? '<p class="ef-eksempel">Bildene viser den samme toromsleiligheten som eksempel. Solen følger hver bolig.</p>' : ''}
       <div class="ef-actions">
         ${btn(list.length < 3 ? 'Finn flere boliger' : 'Til boligkartet', 'map', true)}
         ${btn('Ranger favorittene', 'rank')}
@@ -56,21 +115,21 @@
 
   function moveButton(direction, apt, disabled) {
     const verb = direction === 'up' ? 'opp' : 'ned';
-    const label = `Flytt bolig ${escape(apt.id)} ${verb}`;
-    return `<button class="ef-move" type="button" data-action="${direction}" data-id="${escape(apt.id)}"
+    const label = `Flytt bolig ${trygg(apt.id)} ${verb}`;
+    return `<button class="ef-move" type="button" data-action="${direction}" data-id="${trygg(apt.id)}"
       aria-label="${label}" title="${label}" ${disabled ? 'disabled' : ''}>${icon(direction)}</button>`;
   }
 
   function rankedRow(apt, index, total, editable) {
-    const unit = escape(apt.id);
+    const unit = trygg(apt.id);
     const controls = editable
       ? `<div class="ef-move-pair">${moveButton('up', apt, index === 0)}${moveButton('down', apt, index === total - 1)}</div>`
       : '';
     return `<li class="ef-rank-row" ${editable ? `data-rank-id="${unit}"` : ''}>
       ${editable ? '<span class="ef-grip" aria-hidden="true"></span>' : ''}
       <span class="ef-number" aria-label="${index + 1}. valg">${index + 1}</span>
-      <div class="ef-row-content"><strong>Bolig ${unit}</strong><span>${escape(apt.floor)}. etasje · ${escape(sunName(apt.sun))}</span></div>
-      <span class="ef-row-price">${escape(money(apt.price))}</span>
+      <div class="ef-row-content"><strong>Bolig ${unit}</strong><span>${trygg(apt.floor)}. etasje · ${trygg(sunName(apt.sun))}</span></div>
+      <span class="ef-row-price">${trygg(money(apt.price))}</span>
       ${controls}
     </li>`;
   }
@@ -78,10 +137,10 @@
   function selectedHome(apt) {
     return `<div class="ef-selected-home">
       <div class="ef-row-content">
-        <strong>Bolig ${escape(apt.id)}</strong>
-        <span>${apt.rooms} rom · ${apt.area} m² · ${apt.floor}. etasje</span>
+        <strong>Bolig ${trygg(apt.id)}</strong>
+        <span>${trygg(apt.rooms)} rom · ${trygg(apt.area)} m² · ${trygg(apt.floor)}. etasje</span>
       </div>
-      <span class="ef-row-price">${escape(money(apt.price))}</span>
+      <span class="ef-row-price">${trygg(money(apt.price))}</span>
     </div>`;
   }
 
@@ -89,8 +148,8 @@
     return `<aside class="ef-queue">
       <span class="ef-queue-icon" aria-hidden="true">${icon('layers')}</span>
       <h2>Slik fordeles boligene</h2>
-      <p>Kjøpere med lengre ansiennitet blir vurdert først. I dette eksempelet er du <strong>nummer ${prosjekt.koPlass} i køen</strong>.</p>
-      <div class="ef-queue-line" aria-hidden="true"><span>1</span><i></i><span>…</span><i></i><span>${prosjekt.koPlass - 1}</span><i></i><strong>${prosjekt.koPlass}</strong><i></i><span>${prosjekt.koPlass + 1}</span></div>
+      <p>Kjøpere med lengre ansiennitet blir vurdert først. I dette eksempelet er du <strong>nummer ${trygg(prosjekt.koPlass)} i køen</strong>.</p>
+      <div class="ef-queue-line" aria-hidden="true"><span>1</span><i></i><span>…</span><i></i><span>${trygg(prosjekt.koPlass - 1)}</span><i></i><strong>${trygg(prosjekt.koPlass)}</strong><i></i><span>${trygg(prosjekt.koPlass + 1)}</span></div>
       <p>Når det blir din tur, sjekkes førstevalget ditt først. Er boligen tatt, går turen videre til neste bolig på listen din.</p>
     </aside>`;
   }
@@ -145,8 +204,8 @@
   function allocationExample(example, list) {
     const result = example.choice < 0
       ? 'Alle boligene på listen din er tatt.'
-      : `Bolig ${escape(list[example.choice].id)} · ditt ${example.choice + 1}. valg`;
-    return `<li><strong>${escape(example.title)}</strong><span>${result}</span></li>`;
+      : `Bolig ${trygg(list[example.choice].id)} · ditt ${example.choice + 1}. valg`;
+    return `<li><strong>${trygg(example.title)}</strong><span>${result}</span></li>`;
   }
 
   function outcomeBars(list, examples) {
@@ -154,7 +213,7 @@
       const count = examples.filter(example => example.choice === index).length;
       const segments = examples.map((_, segment) =>
         `<i class="${segment < count ? 'ef-filled' : ''}"></i>`).join('');
-      return `<li><strong>${escape(apt.id)}</strong><span class="ef-mini-bar" aria-hidden="true">${segments}</span><span>${count} av ${examples.length}</span></li>`;
+      return `<li><strong>${trygg(apt.id)}</strong><span class="ef-mini-bar" aria-hidden="true">${segments}</span><span>${count} av ${examples.length}</span></li>`;
     }).join('');
     const allTaken = examples.filter(example => example.choice < 0).length;
     return `<section class="ef-outcomes">
@@ -236,7 +295,7 @@
         'Boligvalget er sendt i prototypen',
         `<h3>Valgt bolig</h3>${selectedHome(apt)}
         <div class="ef-receipt-next"><h3>Hva skjer nå?</h3>
-          <p>I eksempelet er du nummer ${prosjekt.koPlass} i køen. Du kan få bolig ${escape(apt.id)} hvis den fortsatt er ledig når det blir din tur.</p>
+          <p>I eksempelet er du nummer ${trygg(prosjekt.koPlass)} i køen. Du kan få bolig ${trygg(apt.id)} hvis den fortsatt er ledig når det blir din tur.</p>
         </div>`
       );
     }
@@ -245,7 +304,7 @@
       'Ønskelisten er sendt i prototypen',
       `<h3>Rekkefølgen du sendte</h3>
         <ol class="ef-rank-list">${list.map((apt, i) => rankedRow(apt, i, list.length, false)).join('')}</ol>
-        <div class="ef-receipt-next"><h3>Hva skjer nå?</h3><p>I eksempelet er du nummer ${prosjekt.koPlass} i køen. Hvilken bolig du kan få, avhenger av valgene til kjøperne foran deg.</p></div>
+        <div class="ef-receipt-next"><h3>Hva skjer nå?</h3><p>I eksempelet er du nummer ${trygg(prosjekt.koPlass)} i køen. Hvilken bolig du kan få, avhenger av valgene til kjøperne foran deg.</p></div>
         ${outcomeBars(list, examples)}
         <details class="ef-scenarios">
           <summary>Se tre eksempler på fordeling</summary>
@@ -259,7 +318,7 @@
     return `<section class="ef-receipt">
       <div class="ef-confirmation">
         <span class="ef-confirm-icon" aria-hidden="true">${icon('check')}</span>
-        <div><h2>${title}</h2><p>Du har fått en lokal kvittering for den simulerte innsendingen i ${prosjekt.navn}.</p></div>
+        <div><h2>${title}</h2><p>Du har fått en lokal kvittering for den simulerte innsendingen i ${trygg(prosjekt.navn)}.</p></div>
       </div>
       <div class="ef-receipt-body">${body}</div>
     </section>

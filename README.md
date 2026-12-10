@@ -4,7 +4,7 @@ Prototype av Boligvelgeren for EIER AS. Fjordtunet fra designsprinten, Parkhagen
 
 Ren HTML, CSS og JavaScript – ingen installasjon. All data er eksempeldata.
 
-> **Nytt design (Sprint 2):** Grenen `feature/3d-boligvelger` har den nye 3D-versjonen, med turen inn i leilighetene i Fjordtunet. Les [START-HER.md](START-HER.md) først. Verktøyet for 3D-overgangene ligger i `3d-nettsider/`.
+> **Nytt design (Sprint 2):** Turen inn i leilighetene er ferdig for alle tre prosjektene. Bilder og filmer ligger i `assets/bolig/` (Fjordtunet), `assets/bolig-parkhagen/` og `assets/bolig-teglverket/`. Hvordan de er laget, står i [START-HER.md](START-HER.md).
 
 ## Prøv løsningen
 **Åpne [Boligvelgeren på GitHub Pages](https://pro203-kobolt.github.io/PRO203-Kobolt/)** – for testpersoner og Eier, ingen installasjon.
@@ -13,13 +13,13 @@ Siden publiseres automatisk fra `main`. Når en pull request merges, er endringe
 
 ## Kjør prosjektet
 Åpne [prosjektoversikten](index.html) i nettleseren og velg et prosjekt. For å teste invitasjonen fra SMS kan du gå rett til [Fjordtunet](boligvelger.html?prosjekt=fjordtunet). Begge innganger fungerer offline.
-`team.html` er kjøreplanen og testarket for testleder.
+`team.html` er planen og testarket for brukertest runde 2.
 
 ## Mappestruktur
 ```
 index.html      Prosjektoversikt – åpne denne i nettleseren
 boligvelger.html Invitasjon og boligvalg for valgt prosjekt
-team.html       Kjøreplan og testark for testleder
+team.html       Plan og testark for brukertest runde 2
 css/            Utseende (én fil per del av appen)
 js/             Logikk (én fil per del av appen)
 assets/         Prosjektbilde og skrifttype
@@ -69,6 +69,10 @@ Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 - **Minste privilegium:** brukerne har bare de databaserettighetene appen trenger (se `supabase/schema.sql`).
 - **Nøkler:** frontend bruker bare den offentlige publishable-nøkkelen, som er laget for å ligge i nettleseren. Service role-nøkkelen og databasepassordet ligger aldri i repoet. Frontend trenger ingen hemmeligheter, men `.env` står i `.gitignore` som sikring.
 - **GitHub:** Secret Protection og Push protection er slått på, så GitHub stopper en push som inneholder en hemmelig nøkkel.
+- **XSS:** all tekst fra data går gjennom `trygg()` i `js/trygg.js` før den settes inn i HTML. Sidene har en Content-Security-Policy, så nettleseren bare kjører vår egen kode og Supabase. Supabase-skriptet er låst til én versjon med fingeravtrykk (SRI).
+- **Flyttest:** `npm run test:flyt` prøver feil vi har rettet, så de ikke kommer tilbake.
+- **Klikktest:** `npm run test:klikk` klikker tilfeldig rundt i alle prosjektene på PC og mobil og ser etter feil.
+- **XSS-test:** `npm run test:xss` angriper siden i en ekte Chrome via adressefeltet, lagrede data, skjema, innlogging og boligdata.
 - **Testet:** test1 lagret et valg, test2 fikk en tom liste, og en bruker som ikke var logget inn fikk `401 Unauthorized` ved forsøk på å endre en bolig.
 
 ## Arbeidsregler
