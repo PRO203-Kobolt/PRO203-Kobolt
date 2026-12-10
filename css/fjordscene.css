@@ -2,6 +2,9 @@
 .fs-on { --gull: #f4c27a; background: #0e1f2b; }
 .fs-on .mast { position: absolute; inset: 0 0 auto; z-index: 5; border: 0; }
 .fs-on .mast-inner { width: calc(100% - clamp(32px, 5vw, 88px)); }
+.fs-on .innlogging, .fs-on .innlogging .btn { color: #fff; }
+.fs-on .innlogging .btn { border-color: rgb(255 255 255 / .55); background: none; }
+.fs-on .innlogging .btn:hover { border-color: #fff; background: rgb(255 255 255 / .14); }
 .fs-on .mast .brand, .fs-on .mast .brand-label, .fs-on .deadline, .fs-on .deadline b { color: #fff; }
 .fs-on .brand-sep { background: rgb(255 255 255 / 35%); }
 .fs-on .live-dot { background: var(--gull); }

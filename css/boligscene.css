@@ -6,6 +6,8 @@
 }
 .bs.i-rom { --tekst: #fff; --dus: #c9d8e0; --flate: rgb(16 38 54 / 58%); --kant: rgb(255 255 255 / 16%); --valgt: rgb(255 255 255 / 14%); --spor: rgb(255 255 255 / 24%); --sol: var(--gull); }
 .bs-lys { background: rgb(205 215 210); }
+.bs-lys .innlogging, .bs-lys .innlogging .btn { color: #17303d; }
+.bs-lys .innlogging .btn { border-color: rgb(23 48 61 / .45); }
 .bs-lys .mast .brand, .bs-lys .mast .brand-label, .bs-lys .deadline, .bs-lys .deadline b, .bs-lys .footer span:first-child, .bs-lys .footer a, .bs-lys #mid-reset { color: #17303d; }
 .bs-lys .brand-sep { background: rgb(23 48 61 / 30%); }
 .bs-lys .footer, .bs-lys .personvern { color: #40565f; }
@@ -125,3 +127,5 @@
   .bs-punkt span { padding: 3px 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .bs, .bs * { transition: none !important; } }
+/* Zoomknappene på kartet skal ikke ligge over flyturen inn. */
+.bs-bak .fs-zoom { display: none; }

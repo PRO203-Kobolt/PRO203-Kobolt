@@ -184,12 +184,20 @@ function refreshControl(selector) {
   document.querySelector(selector)?.focus({preventScroll:true});
   save();
 }
-function reorder(id, dest) {
+function reorder(id, dest, retning) {
   const src = state.favorites.indexOf(id);
   if (state.submitted || src < 0 || src === dest || dest < 0 || dest >= state.favorites.length) return;
   state.favorites.splice(src,1);state.favorites.splice(dest,0,id);
-  refreshControl(`[data-rank-id="${CSS.escape(id)}"] button:not(:disabled)`);
+  // Fokus blir på den samme pilen, så man kan trykke flere ganger. Er boligen øverst eller nederst, går det til den andre pilen.
+  const rad = `[data-rank-id="${CSS.escape(id)}"]`;
+  refreshControl(`${rad} button:not(:disabled)`);
+  if (retning) document.querySelector(`${rad} [data-action="${retning}"]:not(:disabled)`)?.focus({preventScroll:true});
   notify(`Bolig ${id} er nå valg nummer ${dest + 1}.`);
+}
+function sendInn() {
+  if (state.step !== 5 || !state.favorites.length) return;
+  state.submitted = true;
+  visit(6);
 }
 function askReset() {
   if (document.querySelector(".reset-dialog")) return;
@@ -234,13 +242,10 @@ document.addEventListener("click", event => {
     case "set-hour": updateHour(b.dataset.hour); break;
     case "compare": visit(4); break;
     case "rank": visit(5); break;
-    case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1)); break;
+    case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1),action); break;
     case "submit":
-      if (!bruker) { visInnlogging("Du må logge inn for å sende inn boligvalget."); break; }
-      if (state.step === 5 && state.favorites.length) {
-        state.submitted = true;
-        visit(6);
-      }
+      if (bruker) sendInn();
+      else visInnlogging("Du må logge inn for å sende inn boligvalget.", sendInn);
       break;
     case "step": if (canNavigate(Number(b.dataset.step))) visit(Number(b.dataset.step)); break;
     case "clear-filters": state.filters=emptyFilters(); refreshControl('[data-filter="rooms"]'); break;

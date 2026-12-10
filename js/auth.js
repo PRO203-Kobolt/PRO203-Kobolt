@@ -25,7 +25,8 @@ function tegnInnlogging() {
   }
 }
 
-function visInnlogging(melding = "") {
+// «etterpaa» kjøres når innloggingen er i orden, så man slipper å trykke en gang til.
+function visInnlogging(melding = "", etterpaa = null) {
   if (document.querySelector(".login-dialog")) return;
   const dialog = document.createElement("dialog");
   dialog.className = "reset-dialog login-dialog";
@@ -60,13 +61,16 @@ function visInnlogging(melding = "") {
     const { error } = await db.auth.signInWithPassword({
       email: skjema.epost.value.trim(),
       password: skjema.passord.value
-    });
+    }).catch(() => ({ error: { status: 0 } }));
     sendKnapp.disabled = false;
     if (error) {
-      feil.textContent = "Feil e-post eller passord. Prøv igjen.";
+      feil.textContent = error.status === 400
+        ? "Feil e-post eller passord. Prøv igjen."
+        : "Vi får ikke kontakt med innloggingen. Sjekk nettforbindelsen og prøv igjen.";
       return;
     }
     dialog.close();
+    etterpaa?.();
     notify("Du er logget inn.");
   });
 
