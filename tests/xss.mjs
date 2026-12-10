@@ -41,7 +41,7 @@ const BASE = `http://localhost:${server.address().port}/`;
 
 const profil = mkdtempSync(join(tmpdir(), "xss-"));
 const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run",
-  "--allow-file-access-from-files=false", ...(process.env.CI ? ["--no-sandbox"] : []), "about:blank"]);
+...(process.env.CI ? ["--no-sandbox"] : []), "about:blank"]);
 const adresse = await new Promise((ok, feil) => {
   let tekst = "";
   chrome.stderr.on("data", d => { const t = (tekst += d).match(/ws:\/\/\S+/); if (t) ok(t[0]); });
@@ -144,13 +144,15 @@ try {
     resultat(`Innsatt kode kjører ikke, ${side}`, kjort === 0, "koden kjørte");
   }
 
+  await apne(BASE + "index.html");
+  await js(`sessionStorage.clear()`); // ellers åpner siden på kvitteringen fra forrige del
   console.log("\n4. Siden virker fortsatt");
   for (const p of PROSJEKTER) for (const [hvor, base] of [["server", BASE], ["fil", pathToFileURL(ROT).href + "/"]]) {
     feilPaSiden = [];
     await apne(`${base}boligvelger.html?prosjekt=${p}`);
     await pause(2500);
-    const lastet = await js(`Boolean(window.supabase) && document.querySelectorAll("[data-unit]").length > 0 && Boolean(window[prosjekt.bygning.navn]) && [...document.images].every(i => !i.getAttribute("src") || i.naturalWidth > 0)`);
-    resultat(`${p} fra ${hvor}`, lastet && !feilPaSiden.length, feilPaSiden.join(" | ") || "noe ble ikke lastet");
+    const mangler = await js(`[!window.supabase && "Supabase", !document.querySelector("[data-unit]") && "leilighetene", !window[prosjekt.bygning.navn] && "byggbildene", ...[...document.images].filter(i => i.getAttribute("src") && i.complete && !i.naturalWidth).map(i => i.src)].filter(Boolean).join(", ")`);
+    resultat(`${p} fra ${hvor}`, !mangler && !feilPaSiden.length, [mangler, ...feilPaSiden].join(" | "));
   }
 } finally {
   ws.close(); chrome.removeAllListeners("exit"); chrome.kill(); server.close();

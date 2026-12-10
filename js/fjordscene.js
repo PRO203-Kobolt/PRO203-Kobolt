@@ -164,14 +164,14 @@ void main(){
   // ---------- innhold ----------
   const strek = d => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${d}"/></svg>`;
   const PLUSS = strek("M12 5v14M5 12h14"), MINUS = strek("M5 12h14"), KRYSS = strek("M6 6l12 12M18 6 6 18");
-  const valg = (liste, valgt) => liste.map(([v, t]) => `<option value="${v}"${v === valgt ? " selected" : ""}>${t}</option>`).join("");
+  const valg = (liste, valgt) => liste.map(([v, t]) => `<option value="${trygg(v)}"${v === valgt ? " selected" : ""}>${trygg(t)}</option>`).join("");
 
   function html() {
     const f = state.filters;
-    const knapper = apartments.map(a => `<button type="button" class="fs-unit" data-unit="${a.id}" tabindex="-1"></button>`).join("");
+    const knapper = apartments.map(a => `<button type="button" class="fs-unit" data-unit="${trygg(a.id)}" tabindex="-1"></button>`).join("");
     return `<section class="fs" aria-labelledby="fs-tittel">
       <div class="fs-stage">
-        <img class="fs-poster" src="${prosjekt.bilde}" alt="${prosjekt.bygning.alt}">
+        <img class="fs-poster" src="${trygg(prosjekt.bilde)}" alt="${trygg(prosjekt.bygning.alt)}">
         <canvas aria-hidden="true"></canvas>
         <div class="fs-units" role="group" aria-label="Leilighetene i bygget. Bruk piltastene for å flytte deg.">${knapper}</div>
         <div class="fs-card" aria-live="polite"></div>
@@ -181,7 +181,7 @@ void main(){
         </div>
       </div>
       <div class="fs-intro">
-        <h1 id="fs-tittel">${prosjekt.navn}</h1>
+        <h1 id="fs-tittel">${trygg(prosjekt.navn)}</h1>
         <p>Nå kan du velge boligen din. ${matchMedia("(hover: none)").matches ? "Trykk på en veranda for å se leiligheten. Knip med to fingre for å zoome." : "Pek på en veranda for å se leiligheten."}</p>
       </div>
       <div class="fs-bar">
@@ -199,12 +199,12 @@ void main(){
 
   function kort(bolig, valgt) {
     const lagret = state.favorites.includes(bolig.id);
-    return `${valgt ? `<button type="button" class="fs-lukk" aria-label="Lukk">${KRYSS}</button>` : ""}<p class="fs-num">${bolig.id}</p>
-      <p class="fs-meta">${bolig.rooms} rom, ${bolig.area} m² <span>${sunName(bolig.sun)}</span></p>
+    return `${valgt ? `<button type="button" class="fs-lukk" aria-label="Lukk">${KRYSS}</button>` : ""}<p class="fs-num">${trygg(bolig.id)}</p>
+      <p class="fs-meta">${trygg(bolig.rooms)} rom, ${trygg(bolig.area)} m² <span>${sunName(bolig.sun)}</span></p>
       <p class="fs-price">${money(bolig.price)}</p>
       ${valgt ? `<div class="fs-do">
-        <button type="button" class="fs-btn" data-action="detail" data-id="${bolig.id}">Se boligen</button>
-        <button type="button" class="fs-heart${lagret ? " on" : ""}" data-action="favorite" data-id="${bolig.id}" aria-pressed="${lagret}" aria-label="${lagret ? "Fjern fra" : "Legg til i"} favoritter">${icon("heart")}</button>
+        <button type="button" class="fs-btn" data-action="detail" data-id="${trygg(bolig.id)}">Se boligen</button>
+        <button type="button" class="fs-heart${lagret ? " on" : ""}" data-action="favorite" data-id="${trygg(bolig.id)}" aria-pressed="${lagret}" aria-label="${lagret ? "Fjern fra" : "Legg til i"} favoritter">${icon("heart")}</button>
       </div>` : ""}`;
   }
 
@@ -382,7 +382,7 @@ void main(){
       knapper.forEach(b => b.tabIndex = b === forste ? 0 : -1);
       const n = state.favorites.length;
       $(".fs-next").innerHTML = n === 0 ? "<p>Velg opptil tre favoritter</p>"
-        : n === 1 ? `<button type="button" class="fs-btn" data-action="rank">Gå videre med ${state.favorites[0]}</button>`
+        : n === 1 ? `<button type="button" class="fs-btn" data-action="rank">Gå videre med ${trygg(state.favorites[0])}</button>`
           : `<button type="button" class="fs-btn" data-action="compare">Sammenlign ${n} favoritter</button>`;
       visKort();
     }

@@ -15,8 +15,8 @@ window.renderDetail = function renderDetail() {
   return `<div class="unit-detail">
     <section class="detail-visual card" aria-label="Sol og utsikt">
       <div class="detail-canvas-wrap">
-        <canvas id="sun-view" role="img" aria-label="Illustrert utsikt fra bolig ${apartment.id} i ${apartment.floor}. etasje. ${apartment.view}."></canvas>
-        <span class="detail-view-label">${icon("layers")} Utsikt fra ${apartment.floor}. etasje</span>
+        <canvas id="sun-view" role="img" aria-label="Illustrert utsikt fra bolig ${trygg(apartment.id)} i ${trygg(apartment.floor)}. etasje. ${trygg(apartment.view)}."></canvas>
+        <span class="detail-view-label">${icon("layers")} Utsikt fra ${trygg(apartment.floor)}. etasje</span>
       </div>
       <div class="detail-time-controls">
         <div class="detail-time-heading">
@@ -31,16 +31,16 @@ window.renderDetail = function renderDetail() {
     <section class="detail-facts card" aria-label="Boligopplysninger">
       <div>
         <p class="eyebrow">Leilighet</p>
-        <h2>${apartment.id}</h2>
-        <p class="detail-amenities">${amenities.join(" · ")}</p>
+        <h2>${trygg(apartment.id)}</h2>
+        <p class="detail-amenities">${trygg(amenities.join(" · "))}</p>
       </div>
       <dl class="detail-values">
         <div><dt>Pris</dt><dd class="detail-price">${money(apartment.price)}</dd></div>
         <div><dt>Solforhold</dt><dd>${sunName(apartment.sun)}</dd></div>
-        <div><dt>Utsikt</dt><dd>${apartment.view}</dd></div>
+        <div><dt>Utsikt</dt><dd>${trygg(apartment.view)}</dd></div>
       </dl>
       <div class="detail-actions">
-        <button type="button" class="btn detail-favorite${selected ? " secondary" : ""}" data-action="favorite" data-id="${apartment.id}" aria-pressed="${selected}">
+        <button type="button" class="btn detail-favorite${selected ? " secondary" : ""}" data-action="favorite" data-id="${trygg(apartment.id)}" aria-pressed="${selected}">
           ${icon(selected ? "check" : "heart")} ${selected ? "Fjern fra favoritter" : "Legg til i favoritter"}
         </button>
         ${favoriteActions()}

@@ -7,6 +7,7 @@ import globals from "globals";
 const fellesNavn = {
   "prosjekter.js": ["PROSJEKTER", "lagBoliger"],
   "supabase.js": ["db"],
+  "trygg.js": ["trygg"],
   "auth.js": ["bruker", "visInnlogging"],
   "boligfilter.js": ["emptyFilters", "hasActiveFilters", "matches", "minAreas", "priceChoices",
     "readFilters", "readLimit", "roomChoices", "sunChoices"],

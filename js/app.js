@@ -46,7 +46,7 @@ function btn(label, action, secondary = false) { return `<button type="button" c
 function favoriteActions() {
   const [first, second] = state.favorites;
   if (!first) return "";
-  if (!second) return btn("Gå videre med bolig " + first, "rank");
+  if (!second) return btn("Gå videre med bolig " + trygg(first), "rank");
   return btn("Sammenlign favoritter", "compare", true) + btn("Ranger favorittene", "rank");
 }
 function stepLabel(step) {
@@ -66,20 +66,20 @@ function titles() {
 function invite() {
   return `<section class="invite" aria-labelledby="project-title">
     <header class="invite-header">
-      <div><p class="eyebrow">Boligvalg · ${prosjekt.bygg}</p><h1 id="project-title">${prosjekt.navn}</h1></div>
-      <p class="project-facts">${apartments.length} leiligheter · ${prosjekt.etasjer} etasjer</p>
+      <div><p class="eyebrow">Boligvalg · ${trygg(prosjekt.bygg)}</p><h1 id="project-title">${trygg(prosjekt.navn)}</h1></div>
+      <p class="project-facts">${apartments.length} leiligheter · ${trygg(prosjekt.etasjer)} etasjer</p>
     </header>
     <div class="invite-cover">
       <figure class="invite-visual">
-        <img src="${prosjekt.bilde}" alt="${prosjekt.bildeAlt}">
+        <img src="${trygg(prosjekt.bilde)}" alt="${trygg(prosjekt.bildeAlt)}">
         <figcaption>Prosjektillustrasjon</figcaption>
       </figure>
       <div class="sms">
         <div><p class="sms-from">${icon("message")} SMS fra EIER</p>
           <h2>Du kan nå velge bolig.</h2>
-          <p class="sms-message">Du har meldt interesse for ${prosjekt.navn}. Se leilighetene og velg den eller de du helst vil ha.</p>
+          <p class="sms-message">Du har meldt interesse for ${trygg(prosjekt.navn)}. Se leilighetene og velg den eller de du helst vil ha.</p>
         </div>
-        <div><p class="sms-due"><span>Svarfrist</span><strong>${prosjekt.frist}</strong></p>
+        <div><p class="sms-due"><span>Svarfrist</span><strong>${trygg(prosjekt.frist)}</strong></p>
           ${btn("Åpne boligvelgeren " + icon("arrow"), "map")}
         </div>
       </div>
@@ -134,7 +134,7 @@ function render() {
   else {
     const [title, intro] = titles();
     const screens = {2:renderMap, 3:renderDetail, 4:renderCompare, 5:renderReview, 6:renderReceipt};
-    main.innerHTML = `<div class="page-heading"><p class="eyebrow">${prosjekt.navn} · ${prosjekt.bygg}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
+    main.innerHTML = `<div class="page-heading"><p class="eyebrow">${trygg(prosjekt.navn)} · ${trygg(prosjekt.bygg)}</p><h1>${title}</h1><p>${intro}</p></div>` + screens[state.step]();
   }
   if (state.step === 2) renderBuildingMap(document.querySelector("#building-map"), apartments, matches().map(a => a.id), openUnit);
   if ((state.step === 3 && !inne) || state.step === 4) requestAnimationFrame(draw);
@@ -191,7 +191,7 @@ function reorder(id, dest) {
   const src = state.favorites.indexOf(id);
   if (state.submitted || src < 0 || src === dest || dest < 0 || dest >= state.favorites.length) return;
   state.favorites.splice(src,1);state.favorites.splice(dest,0,id);
-  refreshControl(`[data-rank-id="${id}"] button:not(:disabled)`);
+  refreshControl(`[data-rank-id="${CSS.escape(id)}"] button:not(:disabled)`);
   notify(`Bolig ${id} er nå valg nummer ${dest + 1}.`);
 }
 function askReset() {
@@ -230,7 +230,7 @@ document.addEventListener("click", event => {
         visit(afterCompare(), true);
       } else {
         const focusId = state.step === 4 ? state.favorites[Math.min(i, state.favorites.length - 1)] : id;
-        refreshControl(`[data-action="favorite"][data-id="${focusId}"]`);
+        refreshControl(`[data-action="favorite"][data-id="${CSS.escape(focusId)}"]`);
       }
       notify(`Bolig ${id} ${i >= 0 ? "er fjernet fra" : "er lagt til i"} favoritter.`); break;
     }

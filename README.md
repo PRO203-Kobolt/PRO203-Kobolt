@@ -69,6 +69,8 @@ Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 - **Minste privilegium:** brukerne har bare de databaserettighetene appen trenger (se `supabase/schema.sql`).
 - **Nøkler:** frontend bruker bare den offentlige publishable-nøkkelen, som er laget for å ligge i nettleseren. Service role-nøkkelen og databasepassordet ligger aldri i repoet. Frontend trenger ingen hemmeligheter, men `.env` står i `.gitignore` som sikring.
 - **GitHub:** Secret Protection og Push protection er slått på, så GitHub stopper en push som inneholder en hemmelig nøkkel.
+- **XSS:** all tekst fra data går gjennom `trygg()` i `js/trygg.js` før den settes inn i HTML. Sidene har en Content-Security-Policy, så nettleseren bare kjører vår egen kode og Supabase. Supabase-skriptet er låst til én versjon med fingeravtrykk (SRI).
+- **XSS-test:** `npm run test:xss` angriper siden i en ekte Chrome via adressefeltet, lagrede data, skjema, innlogging og boligdata.
 - **Testet:** test1 lagret et valg, test2 fikk en tom liste, og en bruker som ikke var logget inn fikk `401 Unauthorized` ved forsøk på å endre en bolig.
 
 ## Arbeidsregler

@@ -40,7 +40,7 @@ const boligscene = (() => {
   const passer = bolig => Boolean(bolig && prosjekt.id === "fjordtunet");
 
   function html(bolig) {
-    const steder = {hus: {alt: `Bolig ${bolig.id} sett ovenfra uten tak`}, ...ROM};
+    const steder = {hus: {alt: `Bolig ${trygg(bolig.id)} sett ovenfra uten tak`}, ...ROM};
     const bilder = Object.entries(steder).map(([sted, {alt}]) => {
       const lag = sted === "bad" ? ["K"] : ["N", SOL[bolig.sun][4], "K"];
       return `<div class="bs-sted" data-sted="${sted}" role="img" aria-label="${alt}">${lag.map((l, i) =>
@@ -55,19 +55,19 @@ const boligscene = (() => {
             `<button type="button" class="bs-punkt" data-rom="${id}" style="left:${r.punkt[0] * 100}%;top:${r.punkt[1] * 100}%"><i></i><span>${r.navn}</span></button>`).join("")}</div>
         </div>
         <div class="bs-boks bs-filmer"></div>
-        <p class="bs-etasje" aria-hidden="true">${bolig.floor}. etasje</p>
+        <p class="bs-etasje" aria-hidden="true">${trygg(bolig.floor)}. etasje</p>
         <div class="bs-skygge"></div>
       </div>
       <button type="button" class="bs-ut">${icon("left")}<span></span></button>
       <aside class="bs-kort">
-        <h1 id="bs-tittel"><span class="skjult">Bolig </span>${bolig.id}</h1>
-        <p class="bs-fakta">${bolig.rooms} rom, ${bolig.area} m², ${bolig.floor}. etasje</p>
-        <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${bolig.view.toLowerCase()}.</p>
+        <h1 id="bs-tittel"><span class="skjult">Bolig </span>${trygg(bolig.id)}</h1>
+        <p class="bs-fakta">${trygg(bolig.rooms)} rom, ${trygg(bolig.area)} m², ${trygg(bolig.floor)}. etasje</p>
+        <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${trygg(bolig.view.toLowerCase())}.</p>
         <p class="bs-pris">${money(bolig.price)}</p>
         ${bolig.rooms > 2 ? `<p class="bs-eksempel">Bildene viser en toromsleilighet som eksempel.</p>` : ""}
         <div class="bs-gjor"></div>
         <details class="bs-naer"><summary>I nærheten</summary><ul>${tilbudPerProsjekt[prosjekt.id].map(s =>
-          `<li><span>${s.navn}</span><span>${s.minutter} min</span></li>`).join("")}</ul></details>
+          `<li><span>${trygg(s.navn)}</span><span>${trygg(s.minutter)} min</span></li>`).join("")}</ul></details>
       </aside>
       <div class="bs-bunn">
         <div class="bs-faner" role="group" aria-label="Velg rom">
@@ -356,9 +356,9 @@ const boligscene = (() => {
     function oppdater() {
       const lagret = state.favorites.includes(bolig.id), n = state.favorites.length;
       $(".bs-gjor").innerHTML = lagret
-        ? `<button type="button" class="fs-btn" data-action="${n > 1 ? "compare" : "rank"}">${n > 1 ? `Sammenlign ${n} favoritter` : "Gå videre med " + bolig.id}</button>
-          <button type="button" class="fs-heart on" data-action="favorite" data-id="${bolig.id}" aria-pressed="true" aria-label="Fjern fra favoritter">${icon("heart")}</button>`
-        : `<button type="button" class="fs-btn" data-action="favorite" data-id="${bolig.id}">Legg til i favoritter</button>`;
+        ? `<button type="button" class="fs-btn" data-action="${n > 1 ? "compare" : "rank"}">${n > 1 ? `Sammenlign ${n} favoritter` : "Gå videre med " + trygg(bolig.id)}</button>
+          <button type="button" class="fs-heart on" data-action="favorite" data-id="${trygg(bolig.id)}" aria-pressed="true" aria-label="Fjern fra favoritter">${icon("heart")}</button>`
+        : `<button type="button" class="fs-btn" data-action="favorite" data-id="${trygg(bolig.id)}">Legg til i favoritter</button>`;
     }
 
     storrelse(); oppdater(); requestAnimationFrame(tegn); aapne();
