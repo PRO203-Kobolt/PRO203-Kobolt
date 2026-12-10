@@ -1,6 +1,6 @@
 # Start her
 
-Dette er den nye versjonen av Boligvelgeren. Fjordtunet er ferdig. **Jobben din er å lage den samme turen inn i leilighetene for Parkhagen og Teglverket**, og så gjøre oppgaven klar til levering.
+Dette er den nye versjonen av Boligvelgeren. Turen inn i leilighetene er ferdig for alle tre prosjektene. Resten av siden beskriver hvordan turene for Parkhagen og Teglverket ble laget.
 
 Du kan gjøre alt med AI-agenten din, uten å kunne kode selv.
 
