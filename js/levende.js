@@ -224,27 +224,15 @@ void main(){
     if (!ramme && klar && synlig && !stoppet && !document.hidden) ramme = requestAnimationFrame(tegn);
   }
 
-  // Knappen som stopper bevegelsen. Noen blir forstyrret av ting som rører på seg.
-  const knapp = document.createElement("button");
-  knapp.type = "button";
-  knapp.className = "topp-pause";
-  function visKnapp() {
-    knapp.setAttribute("aria-label", stoppet ? "Start bevegelsen i bildet" : "Stopp bevegelsen i bildet");
-    knapp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${stoppet ? "M8 5v14l11-7z" : "M7 5h4v14H7zm6 0h4v14h-4z"}"/></svg>`;
-  }
-  knapp.addEventListener("click", () => { stoppet = !stoppet; visKnapp(); start(); });
-
   try { program(); last(); } catch (feil) { console.warn("Bildet på forsiden står stille:", feil); return; }
   bilde.parentElement.append(lerret);
-  topp.append(knapp);
-  visKnapp();
   bilde.addEventListener("load", () => { try { last(); start(); } catch { slutt(); } });
   new ResizeObserver(() => { if (klar) { storrelse(); start(); } }).observe(topp);
   new IntersectionObserver(([e]) => { synlig = e.isIntersecting; start(); }).observe(topp);
   document.addEventListener("visibilitychange", start);
-  rolig.addEventListener("change", () => { stoppet = rolig.matches; visKnapp(); start(); });
+  rolig.addEventListener("change", () => { stoppet = rolig.matches; start(); });
   lerret.addEventListener("webglcontextlost", slutt);
   // Går noe galt, tas lerretet bort, og det vanlige bildet under vises.
-  function slutt() { klar = false; stoppet = true; lerret.remove(); knapp.remove(); }
+  function slutt() { klar = false; stoppet = true; lerret.remove(); }
   start();
 })();
