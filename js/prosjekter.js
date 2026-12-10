@@ -57,6 +57,10 @@ const PROSJEKTER = [
   }
 ].map(prosjekt => ({...prosjekt, antallBoliger: prosjekt.etasjer * 4}));
 
+// Prosjektet som er valgt i adressen.
+const prosjektId = new URLSearchParams(location.search).get("prosjekt") ?? "fjordtunet";
+const prosjekt = PROSJEKTER.find(p => p.id === prosjektId) || PROSJEKTER[0];
+
 const specialUnits = {
   "701": [4900000, 59, "evening", "Fjorden og åsene", "Større areal, sjuende etasje og vestvendt balkong gir høyere pris enn de mindre boligene lenger ned."],
   "303": [4500000, 55, "morning", "Fjorden og tretoppene", "Tredje etasje gir mer utsyn enn i første. Boligen har sol tidlig på dagen."],

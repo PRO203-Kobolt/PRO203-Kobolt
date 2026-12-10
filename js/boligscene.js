@@ -1,16 +1,23 @@
 "use strict";
 
-// Innsiden av leilighetene i Fjordtunet. Alle viser foreløpig den samme toromsleiligheten. Kameraet flyr gjennom fasaden, boligen
+// Innsiden av leilighetene. Alle boligene i et prosjekt viser foreløpig den samme toromsleiligheten. Kameraet flyr gjennom fasaden, boligen
 // lander som en hvit modell og får fargene sine, og man kan fly inn i hvert rom. Brukes av app.js i steg 3.
 const boligscene = (() => {
   const FORAN = .9; // Filmen inn i boligen står stille så lenge først, så den allerede går jevnt når den tar over.
   const FORM = 1.75; // Alle bilder og filmer vises i samme format, så de ligger nøyaktig oppå hverandre.
-  const MAPPE = "assets/bolig/";
+  // Hvert prosjekt har sin egen mappe med de samme filnavnene. Planløsningen er lik, så rompunktene er felles.
+  // Helling: hvor mange grader fasaden heller på bildet øverst, og hvor mye det endrer seg ned til bunnen.
+  const TURER = {
+    fjordtunet: {mappe: "assets/bolig/", helling: [3.85, 6.55], utsikt: "fjorden"},
+    parkhagen: {mappe: "assets/bolig-parkhagen/", helling: [1.64, 3.01], utsikt: "hagen"},
+    teglverket: {mappe: "assets/bolig-teglverket/", helling: [8.28, 9.76], utsikt: "elva"}
+  };
+  const TUR = TURER[prosjekt.id], MAPPE = TUR?.mappe;
   const ROM = {
-    stue: {navn: "Stue og kjøkken", punkt: [.318, .5], alt: "Stue med åpen kjøkkenløsning og store vinduer mot fjorden"},
+    stue: {navn: "Stue og kjøkken", punkt: [.318, .5], alt: `Stue med åpen kjøkkenløsning og store vinduer mot ${TUR?.utsikt}`},
     sove: {navn: "Soverom", punkt: [.458, .365], alt: "Soverom med dobbeltseng og utgang til verandaen"},
     bad: {navn: "Bad", punkt: [.386, .232], alt: "Flislagt bad med dusj og servant"},
-    veranda: {navn: "Veranda", punkt: [.502, .588], alt: "Veranda med sofa, spiseplass og utsikt over fjorden"}
+    veranda: {navn: "Veranda", punkt: [.502, .588], alt: `Veranda med sofa, spiseplass og utsikt over ${TUR?.utsikt}`}
   };
   // Når solen står inn i boligen: begynner, full, slutter å være full, borte. Til slutt hvilket bilde som brukes.
   const SOL = {morning: [6, 7, 10, 12.5, "M"], day: [10.5, 12.5, 15, 17, "D"], evening: [14.5, 16.5, 19, 20, "E"]};
@@ -37,7 +44,7 @@ const boligscene = (() => {
     stillbilder.forEach(b => b.decode().catch(() => {}));
     return aapning;
   }
-  const passer = bolig => Boolean(bolig && prosjekt.id === "fjordtunet");
+  const passer = bolig => Boolean(bolig && TUR);
 
   function html(bolig) {
     const steder = {hus: {alt: `Bolig ${trygg(bolig.id)} sett ovenfra uten tak`}, ...ROM};
@@ -283,7 +290,7 @@ const boligscene = (() => {
         const b0 = felt.width, x0 = felt.x + felt.width / 2, y0 = felt.y + felt.height / 2, tid0 = performance.now(), TID = 860;
         v.play().catch(() => {});
         // Fasaden heller på bildet. Nærbildet følger hellingen og rettes opp på vei inn.
-        const helling = 3.85 - 6.55 * (7.5 - bolig.floor) / 7;
+        const helling = TUR.helling[0] - TUR.helling[1] * (prosjekt.etasjer + .5 - bolig.floor) / prosjekt.etasjer;
         await new Promise(ok => {
           const steg = naa => {
             const gaatt = naa - tid0, t = klem(gaatt / TID, 0, 1), g = .26 * t + .74 * t ** 2.2, f = 1 - (1 - g) ** 2;

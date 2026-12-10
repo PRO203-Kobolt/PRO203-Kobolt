@@ -5,7 +5,7 @@ import globals from "globals";
 // Her står hvilke navn hver fil gjør tilgjengelig for de andre. Lager du et nytt
 // felles navn, legg det til under riktig fil. Navnene kan leses, men ikke overskrives.
 const fellesNavn = {
-  "prosjekter.js": ["PROSJEKTER", "lagBoliger"],
+  "prosjekter.js": ["PROSJEKTER", "lagBoliger", "prosjekt", "prosjektId"],
   "supabase.js": ["db"],
   "trygg.js": ["trygg"],
   "auth.js": ["bruker", "visInnlogging"],
@@ -20,7 +20,7 @@ const fellesNavn = {
   "fjordscene.js": ["fjordscene"],
   "boligscene.js": ["boligscene"],
   "app.js": ["apartments", "btn", "favoriteActions", "icon", "lookup", "money", "notify",
-    "prosjekt", "refreshControl", "reorder", "save", "state", "sunName", "visit"]
+    "refreshControl", "reorder", "save", "state", "sunName", "visit"]
 };
 // Hver fil ser de andre filenes navn som skrivebeskyttede. Sine egne navn kan den endre.
 const navnFraAndre = egenFil => Object.fromEntries(

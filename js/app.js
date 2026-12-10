@@ -1,7 +1,5 @@
 "use strict";
 
-const prosjektId = new URLSearchParams(location.search).get("prosjekt") ?? "fjordtunet";
-const prosjekt = PROSJEKTER.find(p => p.id === prosjektId) || PROSJEKTER[0];
 const apartments = lagBoliger(prosjekt);
 const lookup = id => apartments.find(unit => unit.id === id);
 const currency = new Intl.NumberFormat("nb-NO", {maximumFractionDigits:0});
