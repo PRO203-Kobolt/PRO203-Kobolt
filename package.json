@@ -1,0 +1,16 @@
+{
+  "name": "boligvelgeren",
+  "private": true,
+  "description": "Bare for de automatiske sjekkene. Selve nettsiden trenger ingen installasjon.",
+  "scripts": {
+    "lint": "npm run lint:js && npm run lint:html",
+    "lint:js": "eslint js",
+    "lint:html": "html-validate \"*.html\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "html-validate": "^11.28.0"
+  }
+}

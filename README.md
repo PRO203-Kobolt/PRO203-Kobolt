@@ -24,6 +24,7 @@ css/            Utseende (én fil per del av appen)
 js/             Logikk (én fil per del av appen)
 assets/         Prosjektbilde og skrifttype
 supabase/       Databaseoppsett (tabeller, RLS og eksempeldata)
+.github/        PR-mal og automatiske sjekker
 ```
 
 ## Filer og backlog-elementer
@@ -96,8 +97,19 @@ Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 - Ingen ubrukt kode, utkommentert kode eller `console.log` til feilsøking igjen i koden.
 - Bruk fargevariablene i CSS (f.eks. `var(--ink)`) i stedet for nye fargekoder der det finnes en variabel.
 
+## Automatiske sjekker
+Hver pull request sjekkes automatisk av GitHub Actions ([.github/workflows/sjekk.yml](.github/workflows/sjekk.yml)):
+- **ESLint** finner feil i JavaScript i `js/`, f.eks. skrivefeil i variabelnavn.
+- **HTML-validering** sjekker alle `.html`-filer, f.eks. elementer som ikke er lukket, og tabeller uten `scope`.
+
+Resultatet vises nederst i pull requesten: grønn hake betyr at alt er i orden, rødt kryss betyr feil. Klikk på *Details* for å se hvilken fil og linje det gjelder. En PR med rødt kryss skal ikke merges.
+
+Vil du kjøre sjekkene selv før du pusher (krever Node.js): `npm install` én gang, deretter `npm run lint`.
+
+Filene i `js/` deler variabler med hverandre. Lager du et nytt navn som andre filer skal bruke, legg det til i `fellesNavn` i [eslint.config.mjs](eslint.config.mjs), ellers blir sjekken rød.
+
 ## Kodegjennomgang
-Alle pull requests ses over av **en annen** på teamet før merge. Den som ser over, går gjennom sjekklisten i PR-malen ([.github/pull_request_template.md](.github/pull_request_template.md)) og godkjenner bare når alle punktene er oppfylt:
+Alle pull requests ses over av **en annen** på teamet før merge, og de automatiske sjekkene må være grønne. Den som ser over, går gjennom sjekklisten i PR-malen ([.github/pull_request_template.md](.github/pull_request_template.md)) og godkjenner bare når alle punktene er oppfylt:
 - **Fungerer i nettleseren:** åpne grenen lokalt og prøv endringen selv.
 - **Ingen feil i konsollen:** åpne utviklerverktøyet (F12) og sjekk at konsollen er tom for røde feil.
 - **Følger kodestandarden** over.
@@ -108,7 +120,7 @@ Er noe ikke oppfylt, skriv en kommentar og be om endringer i stedet for å godkj
 ## Definisjon av ferdig
 En historie er ferdig når alt dette stemmer:
 1. Akseptkriteriene i historien er oppfylt.
-2. Koden er godkjent i en pull request der hele sjekklisten for kodegjennomgang er krysset av, og er merget til `main`.
+2. Koden er godkjent i en pull request med grønne automatiske sjekker der hele sjekklisten for kodegjennomgang er krysset av, og er merget til `main`.
 3. Endringen fungerer på [GitHub Pages](https://pro203-kobolt.github.io/PRO203-Kobolt/) uten feil i konsollen.
 4. Koden følger kodestandarden og inneholder ingen persondata eller hemmeligheter.
 5. README er oppdatert hvis endringen påvirker oppsett, filer eller database.

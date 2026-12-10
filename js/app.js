@@ -30,7 +30,7 @@ try {
     if (state.active !== saved.active || saved.favorites.some((id, i) => id !== state.favorites[i])) save();
   }
 } catch { /* The demo also works when browser storage is unavailable. */ }
-function save() { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch {} }
+function save() { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch { /* Lagring er valgfri: siden virker uten. */ } }
 const paths = {
   arrow:"M4 12h15m-6-6 6 6-6 6", left:"M20 12H5m6-6-6 6 6 6", up:"m6 15 6-6 6 6", down:"m6 9 6 6 6-6",
   heart:"M20.8 4.7a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z",
@@ -157,7 +157,7 @@ function visit(step, replace = false) {
   try {
     if (replace) history.replaceState({eierStep:step}, "");
     else history.pushState({eierStep:step}, "");
-  } catch {}
+  } catch { /* Historikken er valgfri, f.eks. når siden er åpnet som fil. */ }
   render();
   main.focus({preventScroll:true});
   window.scrollTo(0, 0);
@@ -269,7 +269,7 @@ window.addEventListener("popstate", event => {
 if (prosjektId === prosjekt.id) {
   const frist = document.querySelector(".deadline b");
   if (frist) frist.textContent = prosjekt.frist;
-  try { history.replaceState({eierStep:state.step}, ""); } catch {}
+  try { history.replaceState({eierStep:state.step}, ""); } catch { /* Historikken er valgfri. */ }
   render();
 } else {
   location.replace("index.html");
