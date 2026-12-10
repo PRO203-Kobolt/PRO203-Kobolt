@@ -1,7 +1,7 @@
 "use strict";
 
 // Testarket i team.html: lager skjemaet, utskrift og nedlasting.
-const subjects = ['Sol og utsikt', 'Fordeling', 'Rangering'];
+const subjects = ['Sol og utsikt', 'Fordeling', 'Kvittering'];
 const observations = document.querySelector('#observations');
 for (let number = 1; number <= 5; number += 1) {
   const row = observations.insertRow();
@@ -33,7 +33,7 @@ function addPrintableValue(cell, control) {
 }
 document.querySelector('#print').addEventListener('click', () => window.print());
 document.querySelector('#download').addEventListener('click', () => {
-  const lines = ['Kobolt · Se sola før du signerer', 'Brukertester · 26. november 2026', 'U = uten hjelp | H = med hjelp | S = stoppet eller misforstod | – = ikke observert', ''];
+  const lines = ['Kobolt · Brukertest runde 2', 'Dato: ' + (document.querySelector('#testdato').value || 'ikke fylt ut'), 'U = uten hjelp | H = med hjelp | S = stoppet eller misforsto | – = ikke observert', ''];
   for (const row of observations.rows) {
     lines.push(row.querySelector('th').textContent);
     row.querySelectorAll('select').forEach((select, index) => lines.push(subjects[index] + '  ' + (select.value || '[tomt]')));
@@ -42,7 +42,7 @@ document.querySelector('#download').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Kobolt-brukertester.txt';
+  link.download = 'Kobolt-brukertest-runde-2.txt';
   document.body.append(link);
   link.click();
   link.remove();
