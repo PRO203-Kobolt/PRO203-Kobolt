@@ -88,5 +88,29 @@ Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 5. Etter merge: slett grenen, og flytt oppgaven til *Done* i Scrumwise.
 6. Endringer i `app.js`, `index.html` eller `style.css` påvirker alle. Si fra i standup eller Discord først.
 
+## Kodestandard
+- Nye JS-filer starter med `"use strict";` og en kort kommentar om hva filen gjør.
+- Bruk `const` og `let`, ikke `var`. Rykk inn med 2 mellomrom.
+- Én fil per del av appen (se tabellen over). Hold deg til filene for ditt backlog-element.
+- Kommentarer skrives på norsk og forklarer *hvorfor*, ikke hva hver linje gjør.
+- Ingen ubrukt kode, utkommentert kode eller `console.log` til feilsøking igjen i koden.
+- Bruk fargevariablene i CSS (f.eks. `var(--ink)`) i stedet for nye fargekoder der det finnes en variabel.
+
+## Kodegjennomgang
+Alle pull requests ses over av **en annen** på teamet før merge. Den som ser over, går gjennom sjekklisten i PR-malen ([.github/pull_request_template.md](.github/pull_request_template.md)) og godkjenner bare når alle punktene er oppfylt:
+- **Fungerer i nettleseren:** åpne grenen lokalt og prøv endringen selv.
+- **Ingen feil i konsollen:** åpne utviklerverktøyet (F12) og sjekk at konsollen er tom for røde feil.
+- **Følger kodestandarden** over.
+- **Ingen persondata:** bare eksempeldata – ingen ekte navn, e-post, telefonnumre, passord eller nøkler.
+
+Er noe ikke oppfylt, skriv en kommentar og be om endringer i stedet for å godkjenne.
+
 ## Definisjon av ferdig
-En historie er ferdig når koden ligger i `main`, fungerer i nettleseren, er testet av minst én person utenfor teamet og godkjent av produkteier.
+En historie er ferdig når alt dette stemmer:
+1. Akseptkriteriene i historien er oppfylt.
+2. Koden er godkjent i en pull request der hele sjekklisten for kodegjennomgang er krysset av, og er merget til `main`.
+3. Endringen fungerer på [GitHub Pages](https://pro203-kobolt.github.io/PRO203-Kobolt/) uten feil i konsollen.
+4. Koden følger kodestandarden og inneholder ingen persondata eller hemmeligheter.
+5. README er oppdatert hvis endringen påvirker oppsett, filer eller database.
+6. Løsningen er testet av minst én person utenfor teamet.
+7. Produkteier har godkjent historien, og den er flyttet til *Done* i Scrumwise.
