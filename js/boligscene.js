@@ -382,6 +382,17 @@ const boligscene = (() => {
       if (opphav && !rolig.matches) { main.querySelector(".bs").classList.add("intro"); document.body.classList.add("bs-intro"); }
       scene = monter(main.querySelector(".bs"), bolig, opphav);
     },
-    skjul() { scene?.fjern(); scene = null; }
+    skjul() { scene?.fjern(); scene = null; },
+    // Til sammenligningen: hvilke valg som finnes, og riktig bilde av en bolig på et sted og en tid.
+    valg: () => ({rom: [["hus", "Hele boligen"], ...Object.entries(ROM).map(([id, r]) => [id, r.navn])], tider: TIDER}),
+    bilde(bolig, sted, tid) {
+      if (!passer(bolig)) return {src: prosjekt.bilde, alt: prosjekt.bildeAlt, sted: "bygg", lys: "", sol: false};
+      const [, fra, til, , lag] = SOL[bolig.sun], morkt = tid >= 20 || sted === "bad", sol = !morkt && tid >= fra && tid <= til + 1;
+      return {
+        src: `${MAPPE}${sted}-${morkt ? "K" : sol ? lag : "N"}.webp`, sted, sol,
+        alt: sted === "hus" ? `Bolig ${bolig.id} sett ovenfra uten tak` : ROM[sted].alt,
+        lys: sted === "bad" || tid >= 20 ? "" : sol ? "Sol inn nå" : "Ikke sol nå"
+      };
+    }
   };
 })();
