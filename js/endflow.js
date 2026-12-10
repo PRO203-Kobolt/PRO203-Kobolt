@@ -66,7 +66,8 @@
     const controls = editable
       ? `<div class="ef-move-pair">${moveButton('up', apt, index === 0)}${moveButton('down', apt, index === total - 1)}</div>`
       : '';
-    return `<li class="ef-rank-row" ${editable ? `draggable="true" data-rank-id="${unit}"` : ''}>
+    return `<li class="ef-rank-row" ${editable ? `data-rank-id="${unit}"` : ''}>
+      ${editable ? '<span class="ef-grip" aria-hidden="true"></span>' : ''}
       <span class="ef-number" aria-label="${index + 1}. valg">${index + 1}</span>
       <div class="ef-row-content"><strong>Bolig ${unit}</strong><span>${escape(apt.floor)}. etasje · ${escape(sunName(apt.sun))}</span></div>
       <span class="ef-row-price">${escape(money(apt.price))}</span>
@@ -163,6 +164,68 @@
       ${allTaken ? `<p>I ${allTaken} av ${examples.length} eksempler er alle ønskene dine tatt.</p>` : ''}
     </section>`;
   }
+
+  // Dra-og-slipp med Pointer Events, så det virker med mus, finger og penn.
+  // Med mus kan hele raden dras. Med finger brukes håndtaket, så resten av raden kan scrolle siden.
+  let drag = null;
+
+  function rankRows() {
+    return [...document.querySelectorAll('.ef-rank-list [data-rank-id]')];
+  }
+
+  function dropIndex(clientY) {
+    // Plassen blir antall andre rader som har midten sin over fingeren eller musepekeren.
+    return rankRows().filter(row => row !== drag.row).filter(row => {
+      const box = row.getBoundingClientRect();
+      return box.top + box.height / 2 < clientY;
+    }).length;
+  }
+
+  function markDrop(dest) {
+    rankRows().forEach(row => row.classList.remove('ef-drop-above', 'ef-drop-below'));
+    if (dest === drag.from) return;
+    rankRows()[dest]?.classList.add(dest < drag.from ? 'ef-drop-above' : 'ef-drop-below');
+  }
+
+  function endDrag(commit) {
+    if (!drag) return;
+    const {row, id, from, dest, started} = drag;
+    drag = null;
+    row.classList.remove('ef-dragging');
+    row.style.transform = '';
+    rankRows().forEach(other => other.classList.remove('ef-drop-above', 'ef-drop-below'));
+    if (commit && started && dest !== from) reorder(id, dest);
+  }
+
+  document.addEventListener('pointerdown', event => {
+    const row = event.target.closest('.ef-rank-list [data-rank-id]');
+    if (!row || drag || event.button !== 0 || event.target.closest('button')) return;
+    if (event.pointerType !== 'mouse' && !event.target.closest('.ef-grip')) return;
+    const id = row.dataset.rankId;
+    const from = rankRows().indexOf(row);
+    drag = {row, id, from, dest: from, startY: event.clientY, pointerId: event.pointerId, started: false};
+    row.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dy = event.clientY - drag.startY;
+    if (!drag.started && Math.abs(dy) < 5) return;
+    drag.started = true;
+    drag.row.classList.add('ef-dragging');
+    drag.row.style.transform = `translateY(${dy}px)`;
+    drag.dest = dropIndex(event.clientY);
+    markDrop(drag.dest);
+  });
+
+  document.addEventListener('pointerup', event => {
+    if (drag && event.pointerId === drag.pointerId) endDrag(true);
+  });
+  document.addEventListener('pointercancel', () => endDrag(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') endDrag(false);
+  });
 
   window.renderReceipt = function renderReceipt() {
     const list = apartments();
