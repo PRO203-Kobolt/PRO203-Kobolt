@@ -194,11 +194,6 @@ function reorder(id, dest, retning) {
   if (retning) document.querySelector(`${rad} [data-action="${retning}"]:not(:disabled)`)?.focus({preventScroll:true});
   notify(`Bolig ${id} er nå valg nummer ${dest + 1}.`);
 }
-function sendInn() {
-  if (state.step !== 5 || !state.favorites.length) return;
-  state.submitted = true;
-  visit(6);
-}
 function askReset() {
   if (document.querySelector(".reset-dialog")) return;
   const dialog = document.createElement("dialog");
@@ -244,8 +239,11 @@ document.addEventListener("click", event => {
     case "rank": visit(5); break;
     case "up": case "down": reorder(id,state.favorites.indexOf(id)+(action==="up"?-1:1),action); break;
     case "submit":
-      if (bruker) sendInn();
-      else visInnlogging("Du må logge inn for å sende inn boligvalget.", sendInn);
+      if (!bruker) { visInnlogging("Du må logge inn for å sende inn boligvalget."); break; }
+      if (state.step === 5 && state.favorites.length) {
+        state.submitted = true;
+        visit(6);
+      }
       break;
     case "step": if (canNavigate(Number(b.dataset.step))) visit(Number(b.dataset.step)); break;
     case "clear-filters": state.filters=emptyFilters(); refreshControl('[data-filter="rooms"]'); break;

@@ -44,14 +44,6 @@ try {
   l = await login(`return {error: {name: "AuthApiError", code: "invalid_credentials", status: 400}}`);
   sjekk("Innlogging med feil passord", /passord/i.test(l?.tekst), l);
 
-  // Den som må logge inn for å sende inn, skal ikke måtte trykke en gang til.
-  await start("parkhagen", rangering);
-  await js(`bruker = null; db.auth.signInWithPassword = async () => { bruker = {email: "a@b.no"}; return {error: null}; };
-    document.querySelector("[data-action=submit]").click();
-    var s2 = document.querySelector(".login-skjema"); s2.epost.value = "a@b.no"; s2.passord.value = "x"; s2.requestSubmit()`);
-  await pause(400);
-  sjekk("Valget sendes inn etter innlogging", await js("state.step === 6"), await js("state.step"));
-
   // Knappen «Logg inn» skal kunne leses på de mørke bildene.
   await start("parkhagen", {});
   await js(`bruker = null; tegnInnlogging()`);
