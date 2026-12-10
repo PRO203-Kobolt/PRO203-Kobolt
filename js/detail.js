@@ -33,6 +33,7 @@ window.renderDetail = function renderDetail() {
         <p class="eyebrow">Leilighet</p>
         <h2>${trygg(apartment.id)}</h2>
         <p class="detail-amenities">${trygg(amenities.join(" · "))}</p>
+        ${boligforklaring(apartment, "detail-amenities")}
       </div>
       <dl class="detail-values">
         <div><dt>Pris</dt><dd class="detail-price">${money(apartment.price)}</dd></div>

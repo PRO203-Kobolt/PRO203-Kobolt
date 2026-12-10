@@ -40,6 +40,13 @@ const paths = {
   message:"M20 15a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2Z"
 };
 function icon(name) { return `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name] || paths.list}"/></svg>`; }
+// Den forklarende setningen for en bolig som trygg HTML, eller "" hvis den mangler.
+// Teksten kommer fra databasen, så den escapes før den settes inn i siden.
+function boligforklaring(bolig, klasse) {
+  const tekst = String(bolig?.reason ?? "").trim();
+  if (!tekst) return "";
+  return `<p class="${klasse}">${trygg(tekst)}</p>`;
+}
 function btn(label, action, secondary = false) { return `<button type="button" class="btn${secondary ? " secondary" : ""}" data-action="${action}">${label}</button>`; }
 function favoriteActions() {
   const [first, second] = state.favorites;

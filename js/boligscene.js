@@ -70,6 +70,7 @@ const boligscene = (() => {
         <h1 id="bs-tittel"><span class="skjult">Bolig </span>${trygg(bolig.id)}</h1>
         <p class="bs-fakta">${trygg(bolig.rooms)} rom, ${trygg(bolig.area)} m², ${trygg(bolig.floor)}. etasje</p>
         <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${trygg(bolig.view.toLowerCase())}.</p>
+        ${boligforklaring(bolig, "bs-mer")}
         <p class="bs-pris">${money(bolig.price)}</p>
         ${bolig.rooms > 2 ? `<p class="bs-eksempel">Bildene viser en toromsleilighet som eksempel.</p>` : ""}
         <div class="bs-gjor"></div>

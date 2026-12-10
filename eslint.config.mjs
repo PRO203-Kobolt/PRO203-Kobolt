@@ -19,7 +19,7 @@ const fellesNavn = {
   "endflow.js": ["renderCompare", "renderReceipt", "renderReview"],
   "fjordscene.js": ["fjordscene"],
   "boligscene.js": ["boligscene"],
-  "app.js": ["apartments", "btn", "favoriteActions", "icon", "lookup", "money", "notify",
+  "app.js": ["apartments", "boligforklaring", "btn", "favoriteActions", "icon", "lookup", "money", "notify",
     "refreshControl", "reorder", "save", "state", "sunName", "visit"]
 };
 // Hver fil ser de andre filenes navn som skrivebeskyttede. Sine egne navn kan den endre.

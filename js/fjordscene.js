@@ -202,6 +202,7 @@ void main(){
     return `${valgt ? `<button type="button" class="fs-lukk" aria-label="Lukk">${KRYSS}</button>` : ""}<p class="fs-num">${trygg(bolig.id)}</p>
       <p class="fs-meta">${trygg(bolig.rooms)} rom, ${trygg(bolig.area)} m² <span>${sunName(bolig.sun)}</span></p>
       <p class="fs-price">${money(bolig.price)}</p>
+      ${boligforklaring(bolig, "fs-meta")}
       ${valgt ? `<div class="fs-do">
         <button type="button" class="fs-btn" data-action="detail" data-id="${trygg(bolig.id)}">Se boligen</button>
         <button type="button" class="fs-heart${lagret ? " on" : ""}" data-action="favorite" data-id="${trygg(bolig.id)}" aria-pressed="${lagret}" aria-label="${lagret ? "Fjern fra" : "Legg til i"} favoritter">${icon("heart")}</button>
