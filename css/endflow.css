@@ -138,7 +138,6 @@
 }
 @media (max-width: 510px) {
   .ef-comparison { grid-template-columns: 1fr; }
-  .ef-preview { height: 135px; }
   .ef-rank-row { gap: 8px; }
   .ef-move-pair { flex-direction: column; }
   .ef-move { width: 32px; height: 30px; }
