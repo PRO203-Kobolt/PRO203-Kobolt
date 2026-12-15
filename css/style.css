@@ -166,3 +166,5 @@ main { flex: 1; outline: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.laster { padding: 40px 24px; text-align: center; }

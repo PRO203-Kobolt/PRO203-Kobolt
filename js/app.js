@@ -382,6 +382,7 @@ async function byttBruker(brukerId) {
   else visit(afterCompare(), true);
 }
 async function start() {
+  main.innerHTML = '<p class="laster" role="status">Laster boligene …</p>'; // vises til databasen har svart
   const frist = document.querySelector(".deadline b");
   if (frist) frist.textContent = prosjekt.frist;
   await hentProsjektdata();
