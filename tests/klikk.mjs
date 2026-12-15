@@ -44,7 +44,7 @@ try {
         await js(`bruker = {email: "test"}; if (typeof kanLagreFavoritter === "function") window.kanLagreFavoritter = () => false; 0`);
         const handling = tilfeldig();
         if (handling < .06) { await js(`history.back()`); await pause(300); if (await js(`location.href === "about:blank"`)) await apne(`${BASE}boligvelger.html?prosjekt=${p}`); spor.push("tilbake"); }
-        else if (handling < .09) { await js(`location.reload()`); await pause(700); spor.push("last på nytt"); }
+        else if (handling < .09) { await js(`location.reload()`); await pause(700); for (let i = 0; i < 50 && !await js(`typeof startet !== "undefined" && startet`); i++) await pause(200); spor.push("last på nytt"); }
         else if (handling < .12) { await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); spor.push("Esc"); }
         else {
           const m = await js(`(() => { const l = ${velgbare}; if (!l.length) return null; const e = l[Math.floor(${tilfeldig()} * l.length)];

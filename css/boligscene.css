@@ -140,3 +140,7 @@
 @media (prefers-reduced-motion: reduce) { .bs, .bs * { transition: none !important; } }
 /* Zoomknappene på kartet skal ikke ligge over flyturen inn. */
 .bs-bak .fs-zoom { display: none; }
+
+/* Besparelsen mot anslått markedspris. Skjules inne i rommene, der kortet skal være lite. */
+.bs-spar { margin-top: 4px; font-size: .84rem; line-height: 1.4; }
+.bs.i-rom .bs-spar { display: none; }

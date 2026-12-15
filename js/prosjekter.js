@@ -14,7 +14,7 @@ const PROSJEKTER = [
     },
     bilde: "assets/fjordtunet-ny.webp", bildeAlt: "Leiligheter med verandaer i tre ved fjorden i kveldslys",
     beskrivelse: "Leiligheter ved fjorden der alle har egen veranda.",
-    frist: "14. des. kl. 12.00", koPlass: 12
+    frist: "15. jan. kl. 12.00", koPlass: 12
   },
   {
     id: "parkhagen", navn: "Parkhagen", sted: "Lillestrøm", bygg: "Hagehuset", etasjer: 4,
@@ -26,7 +26,7 @@ const PROSJEKTER = [
     },
     bilde: "assets/parkhagen-ny.webp", bildeAlt: "Leiligheter i tre med dype verandaer i en hage med bjørketrær",
     beskrivelse: "Fire etasjer med trehusbebyggelse rundt en felles hage.",
-    frist: "13. des. kl. 14.00", koPlass: 6,
+    frist: "20. jan. kl. 14.00", koPlass: 6,
     oppgang: "P", etasjetillegg: 65000,
     // Rom, areal i m², pris i første etasje, solforhold og utsikt for hver plass på kartet.
     plan: [
@@ -46,7 +46,7 @@ const PROSJEKTER = [
     },
     bilde: "assets/teglverket-ny.webp", bildeAlt: "Boligkvartal i rød tegl med svarte balkonger ved elva",
     beskrivelse: "Et teglsteinskvartal med leiligheter ved elvepromenaden.",
-    frist: "11. des. kl. 12.00", koPlass: 9,
+    frist: "22. jan. kl. 12.00", koPlass: 9,
     oppgang: "T", etasjetillegg: 80000,
     plan: [
       [3, 68, 4490000, "day", "Elvepromenaden"],
@@ -101,6 +101,9 @@ function boligFraPlan(prosjekt, floor, slot) {
   return {id, previousId, floor, slot, rooms, area, sun, view, price, balcony, reason};
 }
 
+// Anslått markedspris i eksempeldataene: pris + 12 %, rundet til nærmeste 10 000 kr (samme regel som i supabase/seed.sql).
+const anslaattMarkedspris = pris => Math.round(pris * 1.12 / 10000) * 10000;
+
 function lagBoliger(prosjekt) {
   const boliger = [];
   for (let floor = 1; floor <= prosjekt.etasjer; floor++) {
@@ -126,11 +129,12 @@ function formaterFrist(tidspunkt) {
 
 function medDatabasedata(prosjekt, bolig) {
   const rad = databaseBoliger?.get(prosjekt.id + "|" + bolig.previousId);
-  if (!rad) return bolig;
+  if (!rad) return {...bolig, marketPrice: anslaattMarkedspris(bolig.price)};
   return {
     ...bolig,
     // Utsikt, balkong og tekster står her på siden, fordi de er skrevet til de nye bildene. Databasen har de gamle.
-    rooms: rad.rom, area: rad.areal, price: rad.pris, sun: rad.sol
+    rooms: rad.rom, area: rad.areal, price: rad.pris, sun: rad.sol,
+    marketPrice: rad.markedspris ?? anslaattMarkedspris(rad.pris)
   };
 }
 
@@ -141,7 +145,7 @@ async function hentProsjektdata() {
     const tidsfrist = AbortSignal.timeout(4000);
     const [prosjekter, boliger] = await Promise.all([
       db.from("prosjekter").select("id, navn, sted, bygg, beskrivelse, frist, ko_plass").abortSignal(tidsfrist),
-      db.from("boliger").select("prosjekt_id, kode, rom, areal, pris, sol, utsikt, balkong, prisforklaring").abortSignal(tidsfrist)
+      db.from("boliger").select("prosjekt_id, kode, rom, areal, pris, markedspris, sol, utsikt, balkong, prisforklaring").abortSignal(tidsfrist)
     ]);
     if (prosjekter.error) throw prosjekter.error;
     if (boliger.error) throw boliger.error;

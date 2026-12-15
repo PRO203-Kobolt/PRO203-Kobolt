@@ -116,6 +116,11 @@ function boligforklaring(bolig, klasse) {
   if (!tekst) return "";
   return `<p class="${klasse}">${trygg(tekst)}</p>`;
 }
+// Hva kjøperen sparer mot anslått markedspris, eller "" hvis det ikke er noe å spare.
+function besparelse(bolig, klasse) {
+  const spart = bolig.marketPrice - bolig.price;
+  return spart > 0 ? `<p class="${klasse}">Du sparer <strong>${money(spart)}</strong> mot anslått markedspris, <s>${money(bolig.marketPrice)}</s></p>` : "";
+}
 function btn(label, action, secondary = false) { return `<button type="button" class="btn${secondary ? " secondary" : ""}" data-action="${action}">${label}</button>`; }
 function favoriteActions() {
   const [first, second] = state.favorites;
@@ -377,6 +382,7 @@ async function byttBruker(brukerId) {
   else visit(afterCompare(), true);
 }
 async function start() {
+  main.innerHTML = '<p class="laster" role="status">Laster boligene …</p>'; // vises til databasen har svart
   const frist = document.querySelector(".deadline b");
   if (frist) frist.textContent = prosjekt.frist;
   await hentProsjektdata();

@@ -52,6 +52,7 @@
       <div class="ef-compare-info">
         <div class="ef-unit-heading"><h2>Bolig ${unit}</h2><button class="map-save is-saved" type="button" data-action="favorite" data-id="${unit}" aria-pressed="true" aria-label="Fjern bolig ${unit} fra favoritter">${icon('heart')}</button></div>
         <p class="ef-price">${trygg(money(apt.price))}${f.pris ? `<span class="ef-merke">${f.pris}</span>` : ''}</p>
+        ${besparelse(apt, 'ef-spar')}
         <dl class="ef-facts">
           ${rad('Størrelse', `${apt.rooms} rom, ${apt.area} m²`, f.areal)}
           ${rad('Etasje', `${apt.floor}. etasje`, f.etasje)}
@@ -292,7 +293,7 @@
     if (list.length === 1) {
       const [apt] = list;
       return receipt(
-        'Boligvalget er sendt i prototypen',
+        'Boligvalget er sendt inn',
         `<h3>Valgt bolig</h3>${selectedHome(apt)}
         <div class="ef-receipt-next"><h3>Hva skjer nå?</h3>
           <p>I eksempelet er du nummer ${trygg(prosjekt.koPlass)} i køen. Du kan få bolig ${trygg(apt.id)} hvis den fortsatt er ledig når det blir din tur.</p>
@@ -301,7 +302,7 @@
     }
     const examples = allocationsFor(list);
     return receipt(
-      'Ønskelisten er sendt i prototypen',
+      'Ønskelisten er sendt inn',
       `<h3>Rekkefølgen du sendte</h3>
         <ol class="ef-rank-list">${list.map((apt, i) => rankedRow(apt, i, list.length, false)).join('')}</ol>
         <div class="ef-receipt-next"><h3>Hva skjer nå?</h3><p>I eksempelet er du nummer ${trygg(prosjekt.koPlass)} i køen. Hvilken bolig du kan få, avhenger av valgene til kjøperne foran deg.</p></div>
@@ -318,7 +319,7 @@
     return `<section class="ef-receipt">
       <div class="ef-confirmation">
         <span class="ef-confirm-icon" aria-hidden="true">${icon('check')}</span>
-        <div><h2>${title}</h2><p>Du har fått en lokal kvittering for den simulerte innsendingen i ${trygg(prosjekt.navn)}.</p></div>
+        <div><h2>${title}</h2><p>Valget ditt i ${trygg(prosjekt.navn)} er lagret på kontoen din.</p></div>
       </div>
       <div class="ef-receipt-body">${body}</div>
     </section>
