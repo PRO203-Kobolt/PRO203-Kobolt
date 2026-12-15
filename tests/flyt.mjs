@@ -73,6 +73,19 @@ try {
   }
   sjekk("Alle tre prosjektene har like tider, lys og filtre", new Set(Object.values(like)).size === 1, like);
 
+  // Besparelsen mot markedspris vises på boligsiden og i sammenligningen, og fristene har ikke gått ut.
+  for (const p of ["fjordtunet", "parkhagen", "teglverket"]) {
+    await start(p, {step: 3, visited: [1, 3], active: "302"});
+    await pause(1500);
+    const spart = await js(`money(lookup("302").marketPrice - lookup("302").price)`);
+    sjekk(`Besparelsen vises på boligsiden: ${p}`, await js(`document.querySelector(".bs-spar strong")?.textContent`) === spart, spart);
+    await start(p, {step: 4, visited: [1, 3, 4], active: "302", favorites: ["302", "201"]});
+    sjekk(`Besparelsen vises i sammenligningen: ${p}`, await js(`document.querySelectorAll(".ef-spar").length`) === 2, spart);
+    await js(`state.favorites = ["302", "201"]; state.submitted = true; state.step = 6; render()`);
+    const kvittering = await js(`document.querySelector(".ef-confirmation")?.innerText`);
+    sjekk(`Kvitteringen sier at valget er sendt inn: ${p}`, /sendt inn/.test(kvittering) && !/simulert|prototype/i.test(kvittering), kvittering);
+  }
+
   // Hver side skal ha et ikon i fanen.
   for (const side of ["index.html", "boligvelger.html", "team.html"]) {
     await apne(BASE + side);

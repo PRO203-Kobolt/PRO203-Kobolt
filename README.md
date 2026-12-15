@@ -62,7 +62,7 @@ Prosjektet ligger i Supabase i EU-region. Oppsettet ligger i `supabase/`:
 En bolig hører til ett prosjekt. Et valg hører til én innlogget bruker og én bolig.
 Alle kan lese prosjekter og boliger. Kjøpere kan bare lese og endre sine egne valg.
 
-Markedsprisen i eksempeldataene er pris + 12 %, ikke ekte tall.
+Markedsprisen i eksempeldataene er pris + 12 %, ikke ekte tall. Boligsiden og sammenligningen viser hva kjøperen sparer mot den.
 Databasepassordet og service role-nøkkelen skal aldri inn i repoet.
 
 ## Sikkerhet

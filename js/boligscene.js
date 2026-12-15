@@ -79,6 +79,7 @@ const boligscene = (() => {
         <p class="bs-mer">${sunName(bolig.sun)}. Utsikt mot ${trygg(bolig.view.toLowerCase())}.</p>
         ${boligforklaring(bolig, "bs-mer")}
         <p class="bs-pris">${money(bolig.price)}</p>
+        ${besparelse(bolig, "bs-spar")}
         ${bolig.rooms > 2 ? `<p class="bs-eksempel">Bildene viser en toromsleilighet som eksempel.</p>` : ""}
         <div class="bs-gjor"></div>
         <details class="bs-naer"><summary>I nærheten</summary><ul>${tilbudPerProsjekt[prosjekt.id].map(s =>
